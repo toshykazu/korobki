@@ -40,6 +40,11 @@
     text-transform: uppercase;
   }
   header .sub { color: var(--ink-2); font-size: 12.5px; }
+  header { align-items: center; }
+  .tabs { display: flex; gap: 2px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 4px; padding: 2px; }
+  .tabs a { padding: 4px 14px; font-size: 13px; color: var(--ink-2); text-decoration: none; border-radius: 3px; }
+  .tabs a:hover { color: var(--ink); }
+  .tabs a.on { background: #fffdf8; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0001; }
   header .dims {
     margin-left: auto;
     font-family: "SF Mono", ui-monospace, Menlo, monospace;
@@ -171,6 +176,7 @@
 <body>
 <header>
   <h1>Коробки TORN</h1>
+  <nav class="tabs"><a class="on" href="index.html">Конфигуратор</a><a href="layout.html">Раскладка</a></nav>
   <span class="sub">параметрический раскрой под лазер</span>
   <span class="dims" id="headDims"></span>
 </header>
@@ -199,6 +205,7 @@
     <div class="actions">
       <button class="primary" id="dlPly">Скачать SVG — фанера</button>
       <button class="secondary" id="dlAcr">Скачать SVG — оргстекло</button>
+      <button class="secondary" id="saveSize" title="размер появится в списке на странице «Раскладка»">Сохранить размер для раскладки</button>
       <button class="ghost" id="reset">Сбросить к эталону 99.4 × 99.4 × 44.2</button>
       <button class="ghost" id="resetTall">Сбросить к эталону 79.4 × 174.4 × 44.2</button>
     </div>
@@ -218,6 +225,7 @@
 </main>
 
 <script src="box-geometry.js"></script>
+<script src="sizes.js"></script>
 <script>
 "use strict";
 const BG = BoxGeometry;
@@ -756,6 +764,13 @@ document.getElementById("explode").addEventListener("input", (e) => { explode = 
 document.getElementById("slide").addEventListener("input", (e) => { slide = +e.target.value; render(); });
 document.getElementById("dlPly").addEventListener("click", () => exportSVG("ply"));
 document.getElementById("dlAcr").addEventListener("click", () => exportSVG("acr"));
+document.getElementById("saveSize").addEventListener("click", (e) => {
+  const size = {};
+  for (const f of BoxSizes.FIELDS) size[f] = params[f];
+  BoxSizes.add(size);
+  e.target.textContent = `Сохранено: ${BoxSizes.label(size)} ✓`;
+  setTimeout(() => { e.target.textContent = "Сохранить размер для раскладки"; }, 2000);
+});
 
 const view = document.getElementById("view");
 let drag = null;
