@@ -1,7 +1,7 @@
 // Box size list shared by the configurator (index.html) and the layout page (layout.html).
 // A size is everything that belongs to the box itself: W, H, D, frame, gap, tornOff, acr.
 // Sheet properties (plywood thickness, kerf, fit) live on the sheet, not here.
-// Stored in the browser (localStorage); the two reference boxes are built in.
+// Stored in the browser (localStorage); the reference boxes are built in.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./box-geometry.js"));
   else root.BoxSizes = factory(root.BoxGeometry);
@@ -12,6 +12,7 @@
   const FIELDS = ["W", "H", "D", "frame", "gap", "tornOff", "acr"];
   const BUILTIN = [
     { id: "std-99", W: 99.4, H: 99.4, D: 44.2, builtin: true },
+    { id: "std-99-deep", W: 99.4, H: 99.4, D: 54.2, builtin: true },
     { id: "std-79", W: 79.4, H: 174.4, D: 44.2, builtin: true },
   ];
 

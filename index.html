@@ -208,6 +208,7 @@
       <button class="secondary" id="dlAcr">Скачать SVG — оргстекло</button>
       <button class="secondary" id="saveSize" title="размер появится в списке на странице «Раскладка»">Сохранить размер для раскладки</button>
       <button class="ghost" id="reset">Сбросить к эталону 99.4 × 99.4 × 44.2</button>
+      <button class="ghost" id="resetDeep">Сбросить к эталону 99.4 × 99.4 × 54.2</button>
       <button class="ghost" id="resetTall">Сбросить к эталону 79.4 × 174.4 × 44.2</button>
     </div>
   </nav>
@@ -767,6 +768,7 @@ function applyReset(preset) {
   render();
 }
 document.getElementById("reset").addEventListener("click", () => applyReset(null));
+document.getElementById("resetDeep").addEventListener("click", () => applyReset({ W: 99.4, H: 99.4, D: 54.2 }));
 document.getElementById("resetTall").addEventListener("click", () => applyReset({ W: 79.4, H: 174.4, D: 44.2 }));
 document.getElementById("explode").addEventListener("input", (e) => { explode = +e.target.value; render(); });
 document.getElementById("slide").addEventListener("input", (e) => { slide = +e.target.value; render(); });
