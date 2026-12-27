@@ -91,7 +91,6 @@
   .param input.clamped, .param input.clamped:focus { border-color: #b3261e; background: #fbeae7; }
   .free { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink-2); margin: 2px 0 9px; cursor: pointer; }
   .free input { accent-color: var(--ink); position: relative; top: 2px; }
-  .free small { display: block; font-size: 10.5px; }
   .param .unit { width: 24px; color: var(--ink-2); font-size: 11px; }
 
   #warnings { padding: 0 20px; }
@@ -190,24 +189,24 @@
   <nav id="panel">
     <div class="group">
       <h2>Внутренние размеры</h2>
-      <div class="param"><label>Ширина <small>полость по дну, X</small></label><input data-p="W" type="number" step="0.1" min="30"><span class="unit">мм</span></div>
-      <div class="param"><label>Высота <small>полость по дну, Y</small></label><input data-p="H" type="number" step="0.1" min="30"><span class="unit">мм</span></div>
-      <div class="param"><label>Глубина <small>от дна до низа крышки</small></label><input data-p="D" type="number" step="0.1" min="10"><span class="unit">мм</span></div>
+      <div class="param" title="полость по дну, X"><label>Ширина</label><input data-p="W" type="number" step="0.1" min="30"><span class="unit">мм</span></div>
+      <div class="param" title="полость по дну, Y"><label>Высота</label><input data-p="H" type="number" step="0.1" min="30"><span class="unit">мм</span></div>
+      <div class="param" title="от дна до низа крышки"><label>Глубина</label><input data-p="D" type="number" step="0.1" min="10"><span class="unit">мм</span></div>
     </div>
     <div class="group">
       <h2>Материал</h2>
       <div class="param"><label>Фанера</label><input data-p="t" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
       <div class="param"><label>Оргстекло</label><input data-p="acr" type="number" step="0.1" min="0.5"><span class="unit">мм</span></div>
-      <div class="param"><label>Щель / канал <small>крышка ездит в нём</small></label><input data-p="gap" type="number" step="0.05" min="0.5"><span class="unit">мм</span></div>
+      <div class="param" title="крышка ездит в нём"><label>Щель / канал</label><input data-p="gap" type="number" step="0.05" min="0.5"><span class="unit">мм</span></div>
     </div>
     <div class="group">
       <h2>Рез и окно</h2>
-      <div class="param"><label>Рез фанеры <small>ширина реза лазера; весь контур деталей +½ наружу</small></label><input data-p="kerf" type="number" step="0.01"><span class="unit">мм</span></div>
-      <div class="param"><label>Рез оргстекла <small>ширина реза в оргстекле; контур крышки +½ наружу</small></label><input data-p="kerfAcr" type="number" step="0.01"><span class="unit">мм</span></div>
-      <div class="param"><label>Натяг <small>плотность шип/паз сверх реза, суммарно</small></label><input data-p="fit" type="number" step="0.01"><span class="unit">мм</span></div>
-      <label class="free"><input type="checkbox" id="freeMode"><span>Свободный ввод<small>рез и натяг без пределов — для проверок</small></span></label>
-      <div class="param"><label>Рамка окна <small>от внутреннего края</small></label><input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
-      <div class="param"><label>Надпись TORN <small>от переднего края крышки</small></label><input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></div>
+      <div class="param" title="ширина реза лазера; весь контур деталей +½ наружу"><label>Рез фанеры</label><input data-p="kerf" type="number" step="0.01"><span class="unit">мм</span></div>
+      <div class="param" title="ширина реза в оргстекле; контур крышки +½ наружу"><label>Рез оргстекла</label><input data-p="kerfAcr" type="number" step="0.01"><span class="unit">мм</span></div>
+      <div class="param" title="плотность шип/паз сверх реза, суммарно"><label>Натяг фанеры</label><input data-p="fit" type="number" step="0.01"><span class="unit">мм</span></div>
+      <label class="free" title="рез и натяг без пределов — для проверок"><input type="checkbox" id="freeMode">Свободный ввод</label>
+      <div class="param" title="от внутреннего края"><label>Рамка окна</label><input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
+      <div class="param" title="от переднего края крышки"><label>Надпись TORN</label><input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></div>
     </div>
     <div id="warnings"></div>
     <div class="actions">
@@ -655,9 +654,9 @@ function applyLimits() {
   let changed = false;
   for (const [k, l] of Object.entries(BG.LIMITS)) {
     const inp = document.querySelector(`#panel input[data-p="${k}"]`);
-    if (free) { inp.removeAttribute("min"); inp.removeAttribute("max"); inp.title = ""; continue; }
+    if (free) { inp.removeAttribute("min"); inp.removeAttribute("max"); inp.title = inp.closest(".param").title; continue; }
     inp.min = l.min; inp.max = l.max;
-    inp.title = `от ${fmt(l.min)} до ${fmt(l.max)} мм`;
+    inp.title = `${inp.closest(".param").title}; от ${fmt(l.min)} до ${fmt(l.max)} мм`;
     const c = BG.clampParam(k, params[k]);
     if (c !== params[k]) { params[k] = c; changed = true; }
     inp.value = params[k];
