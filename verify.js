@@ -73,9 +73,10 @@ for (const m of svg.matchAll(/<path\s+d="([^"]+)"[\s\S]*?id="(path\d+)"/g)) {
   if (name) refs[name] = normSet(parseVertices(m[1]));
 }
 
-// Эталон резался БЕЗ компенсации торцов шипов (первая коробка: шипы утоплены),
-// поэтому вершины сверяем в режиме tipComp:false; сама компенсация проверяется ниже.
-const model = BG.model(Object.assign({}, ETALON, { tipComp: false }));
+// В эталоне рез учитывался только в ширине шипов (+kerf) и пазов (−kerf), остальные
+// кромки стояли в номинале — этот режим движка называется etalonKerf. Обычный режим
+// (припуск kerf/2 по всему контуру) проверяется ниже.
+const model = BG.model(Object.assign({}, ETALON, { etalonKerf: true }));
 const get = (id) => model.pieces.find((p) => p.id === id);
 
 const CHECKS = [
@@ -111,26 +112,69 @@ const insOk = Math.abs(ins.w - 99.4) < 1e-9 && Math.abs(ins.h - 44.4) < 1e-9;
 console.log(`${insOk ? "OK  " : "FAIL"} вкладка  ${ins.w}x${ins.h} (ожид. 99.4x44.4)`);
 if (!insOk) fail++;
 
-// Компенсация резаных торцов (tipComp по умолчанию): на kerf/2 (отступ кромки
-// реза) удлинена всякая кромка, чей торец выходит на наружную поверхность
-// коробки, — торцы сквозных шипов, нижние кромки стенок, передние/задние торцы
-// боковых, все 4 кромки верха.
-const mc = BG.model(ETALON);
-const gc = (id) => mc.pieces.find((p) => p.id === id);
-const e = ETALON.kerf / 2;
-const TIP_CHECKS = [
-  ["bottom", 99.4 + 6 + 2 * e, 99.4 + 6 + 2 * e],
-  ["sideL", 46.6 + 6 + 2 * e, 99.4 + 6 + 2 * e],
-  ["sideR", 46.6 + 6 + 2 * e, 99.4 + 6 + 2 * e],
-  ["back", 46.6 + 6 + 2 * e, 99.4 + 6 + 2 * e],
-  ["front", 44.4 + 3 + e, 99.4 + 6 + 2 * e],
-  ["top", 99.4 + 6 + 2 * e, 99.4 + 6 + 2 * e],
-];
-for (const [id, ew, eh] of TIP_CHECKS) {
-  const pc = gc(id);
-  const ok = Math.abs(pc.w - ew) < 1e-6 && Math.abs(pc.h - eh) < 1e-6;
+// Припуск на рез: лазер снимает kerf/2 с каждой кромки, поэтому весь наружный контур
+// каждой детали должен стоять на kerf/2 снаружи контура «после реза» (тот же движок при
+// kerf = 0), окно — на kerf/2 внутри, крышка — на kerfAcr/2 снаружи. Проверяется каждая
+// кромка: сдвиг ровно kerf/2 и именно наружу.
+const KERF = 0.2, KERF_ACR = 0.3;
+const cut = BG.model({ kerf: KERF, kerfAcr: KERF_ACR });
+const nominal = BG.model({ kerf: 0, kerfAcr: 0 });
+const raw = (pc) => pc.pts.map(([x, y]) => [x + pc.off[0], y + pc.off[1]]);
+function inside(q, poly) {
+  let inn = false;
+  for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) {
+    const [xi, yi] = poly[i], [xk, yk] = poly[k];
+    if ((yi > q[1]) !== (yk > q[1]) && q[0] < ((xk - xi) * (q[1] - yi)) / (yk - yi) + xi) inn = !inn;
+  }
+  return inn;
+}
+for (const pn of nominal.pieces) {
+  const pk = cut.pieces.find((q) => q.id === pn.id);
+  let ok, note;
+  if (pn.pts) {
+    const A = raw(pn), B = raw(pk), e = KERF / 2;
+    let bad = A.length === B.length ? 0 : 1;
+    for (let i = 0; !bad && i < A.length; i++) {
+      const n = (i + 1) % A.length;
+      const vertical = Math.abs(A[i][0] - A[n][0]) < 1e-9;
+      const shift = vertical ? B[i][0] - A[i][0] : B[i][1] - A[i][1];
+      const parallel = vertical ? Math.abs(B[i][0] - B[n][0]) : Math.abs(B[i][1] - B[n][1]);
+      const mid = [(A[i][0] + A[n][0]) / 2, (A[i][1] + A[n][1]) / 2];
+      if (Math.abs(Math.abs(shift) - e) > 1e-9 || parallel > 1e-9 || !inside(mid, B)) bad++;
+    }
+    ok = !bad && Math.abs(pk.w - pn.w - KERF) < 1e-9 && Math.abs(pk.h - pn.h - KERF) < 1e-9;
+    note = `${A.length} кромок, ${pn.w.toFixed(2)}x${pn.h.toFixed(2)} -> ${pk.w.toFixed(2)}x${pk.h.toFixed(2)}`;
+    if (pn.holes) {
+      const hn = pn.holes[0], hk = pk.holes[0];
+      const frame = (h, pc) => h.x + pc.off[0];
+      ok = ok && Math.abs(hk.w - hn.w + KERF) < 1e-9 && Math.abs(hk.h - hn.h + KERF) < 1e-9 &&
+        Math.abs(hk.r - hn.r + e) < 1e-9 && Math.abs(frame(hk, pk) - frame(hn, pn) - e) < 1e-9;
+      note += `, окно ${hn.w}x${hn.h} -> ${hk.w.toFixed(2)}x${hk.h.toFixed(2)}`;
+    }
+  } else {
+    const ea = KERF_ACR / 2, rn = pn.rounded, rk = pk.rounded;
+    ok = Math.abs(rk.w - rn.w - KERF_ACR) < 1e-9 && Math.abs(rk.h - rn.h - KERF_ACR) < 1e-9 &&
+      Math.abs(rk.r - rn.r - ea) < 1e-9 && Math.abs(pk.off[0] + ea) < 1e-9 && Math.abs(pk.off[1] + ea) < 1e-9 &&
+      // полоса и буквы остаются на месте относительно кромки после реза
+      Math.abs(pk.strip.y - pn.strip.y - ea) < 1e-9 && Math.abs(pk.strip.h - pn.strip.h) < 1e-9 &&
+      Math.abs(pk.torn.x - pn.torn.x - ea) < 1e-9 && Math.abs(pk.torn.y - pn.torn.y - ea) < 1e-9 &&
+      pk.strip.x === 0 && Math.abs(pk.strip.w - rk.w) < 1e-9;
+    note = `${rn.w.toFixed(2)}x${rn.h.toFixed(2)} -> ${rk.w.toFixed(2)}x${rk.h.toFixed(2)}`;
+  }
   if (!ok) fail++;
-  console.log(`${ok ? "OK  " : "FAIL"} tipComp ${id.padEnd(7)} ${pc.w.toFixed(1)}x${pc.h.toFixed(1)} (ожид. ${ew.toFixed(1)}x${eh.toFixed(1)})`);
+  console.log(`${ok ? "OK  " : "FAIL"} рез ${pn.id.padEnd(8)} ${note}`);
+}
+
+// Посадки после реза: шип шире паза ровно на натяг fit, от kerf это не зависит.
+{
+  const jn = nominal.j, fit = nominal.p.fit;
+  const pairs = [["большой W", jn.tabW[1] - jn.tabW[0], jn.slotW[1] - jn.slotW[0]],
+    ["большой H", jn.tabH[1] - jn.tabH[0], jn.slotH[1] - jn.slotH[0]], ["малый", jn.smallTab, jn.smallSlot]];
+  for (const [name, tab, slot] of pairs) {
+    const ok = Math.abs(tab - slot - fit) < 1e-9;
+    if (!ok) fail++;
+    console.log(`${ok ? "OK  " : "FAIL"} натяг ${name}: шип ${tab.toFixed(3)} − паз ${slot.toFixed(3)} = ${(tab - slot).toFixed(3)} (ожид. ${fit})`);
+  }
 }
 
 console.log(fail ? `\n${fail} FAIL` : "\nВсё сходится с эталоном.");

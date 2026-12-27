@@ -21,15 +21,16 @@
   const DEFAULTS = {
     W: 99.4, H: 99.4, D: 44.2, t: 3.4,
     acr: 2.0, gap: 2.4,
-    kerf: 0.15, fit: 0.05, frame: 4.2, lip: 0,
+    kerf: 0.15, kerfAcr: 0.15, fit: 0.05, frame: 4.2, lip: 0,
     tornOff: STRIP_FRONT,
   };
 
-  function joints(p) {
+  // Joint coordinates in the piece frame; g = how much a tab is wider (and a slot narrower)
+  // than the nominal joint width.
+  function joints(p, g) {
     const Dfull = p.D + p.gap;
-    const g = p.kerf + p.fit / 2;
     const big = (L) => L * BIG_R;
-    const j = {
+    return {
       Dfull,
       tabW: [p.W / 2 - (big(p.W) + g) / 2, p.W / 2 + (big(p.W) + g) / 2],
       slotW: [p.W / 2 - (big(p.W) - g) / 2, p.W / 2 + (big(p.W) - g) / 2],
@@ -38,71 +39,72 @@
       smallC: Dfull * SMALL_C,
       smallTab: Dfull * SMALL_R + g,
       smallSlot: Dfull * SMALL_R - g,
-      tipE: p.tipComp === false ? 0 : p.kerf / 2,
     };
-    return j;
   }
 
+  // The piece functions draw the piece as it must be AFTER cutting; the cut allowance is
+  // added afterwards by offsetting the whole outline (see model()).
+
   function bottomPiece(p, j) {
-    const t = p.t, W = p.W, H = p.H, e = j.tipE;
+    const t = p.t, W = p.W, H = p.H;
     const [aw, bw] = j.tabW, [ah, bh] = j.tabH;
     return [
-      [-e, bh + t], [-e, ah + t], [t, ah + t], [t, t],
-      [aw + t, t], [aw + t, -e], [bw + t, -e], [bw + t, t],
-      [W + t, t], [W + t, ah + t], [W + 2 * t + e, ah + t], [W + 2 * t + e, bh + t],
-      [W + t, bh + t], [W + t, H + t], [bw + t, H + t], [bw + t, H + 2 * t + e],
-      [aw + t, H + 2 * t + e], [aw + t, H + t], [t, H + t], [t, bh + t],
+      [0, bh + t], [0, ah + t], [t, ah + t], [t, t],
+      [aw + t, t], [aw + t, 0], [bw + t, 0], [bw + t, t],
+      [W + t, t], [W + t, ah + t], [W + 2 * t, ah + t], [W + 2 * t, bh + t],
+      [W + t, bh + t], [W + t, H + t], [bw + t, H + t], [bw + t, H + 2 * t],
+      [aw + t, H + 2 * t], [aw + t, H + t], [t, H + t], [t, bh + t],
     ];
   }
 
   function topPiece(p, j) {
-    const t = p.t, W = p.W, H = p.H, e = j.tipE;
+    const t = p.t, W = p.W, H = p.H;
     const [aw, bw] = j.slotW, [ah, bh] = j.slotH;
     return [
-      [W + 2 * t + e, ah + t], [W + t, ah + t], [W + t, bh + t], [W + 2 * t + e, bh + t],
-      [W + 2 * t + e, H + 2 * t + e], [bw + t, H + 2 * t + e], [bw + t, H + t], [aw + t, H + t],
-      [aw + t, H + 2 * t + e], [-e, H + 2 * t + e], [-e, bh + t], [t, bh + t],
-      [t, ah + t], [-e, ah + t], [-e, -e], [W + 2 * t + e, -e],
+      [W + 2 * t, ah + t], [W + t, ah + t], [W + t, bh + t], [W + 2 * t, bh + t],
+      [W + 2 * t, H + 2 * t], [bw + t, H + 2 * t], [bw + t, H + t], [aw + t, H + t],
+      [aw + t, H + 2 * t], [0, H + 2 * t], [0, bh + t], [t, bh + t],
+      [t, ah + t], [0, ah + t], [0, 0], [W + 2 * t, 0],
     ];
   }
 
   function sidePiece(p, j) {
-    const t = p.t, H = p.H, Df = j.Dfull, e = j.tipE;
+    const t = p.t, H = p.H, Df = j.Dfull;
     const [at, bt] = j.tabH, [as, bs] = j.slotH;
     const n0 = j.smallC + t - j.smallSlot / 2, n1 = j.smallC + t + j.smallSlot / 2;
     return [
-      [-e, -e], [n0, -e], [n0, t], [n1, t], [n1, -e], [Df + t, -e],
-      [Df + t, at + t], [Df + 2 * t + e, at + t], [Df + 2 * t + e, bt + t], [Df + t, bt + t],
-      [Df + t, H + 2 * t + e], [n1, H + 2 * t + e], [n1, H + t], [n0, H + t],
-      [n0, H + 2 * t + e], [-e, H + 2 * t + e],
-      [-e, bs + t], [t, bs + t], [t, as + t], [-e, as + t],
+      [0, 0], [n0, 0], [n0, t], [n1, t], [n1, 0], [Df + t, 0],
+      [Df + t, at + t], [Df + 2 * t, at + t], [Df + 2 * t, bt + t], [Df + t, bt + t],
+      [Df + t, H + 2 * t], [n1, H + 2 * t], [n1, H + t], [n0, H + t],
+      [n0, H + 2 * t], [0, H + 2 * t],
+      [0, bs + t], [t, bs + t], [t, as + t], [0, as + t],
     ];
   }
 
   function backPiece(p, j) {
-    const t = p.t, W = p.W, Df = j.Dfull, e = j.tipE;
+    const t = p.t, W = p.W, Df = j.Dfull;
     const [at, bt] = j.tabW, [as, bs] = j.slotW;
     const c = Df - j.smallC;
     const s0 = c + t - j.smallTab / 2, s1 = c + t + j.smallTab / 2;
     return [
-      [-e, bt + t], [-e, at + t], [t, at + t], [t, t],
-      [s0, t], [s0, -e], [s1, -e], [s1, t],
-      [Df + 2 * t + e, t], [Df + 2 * t + e, as + t], [Df + t, as + t], [Df + t, bs + t],
-      [Df + 2 * t + e, bs + t], [Df + 2 * t + e, W + t], [s1, W + t], [s1, W + 2 * t + e],
-      [s0, W + 2 * t + e], [s0, W + t], [t, W + t], [t, bt + t],
+      [0, bt + t], [0, at + t], [t, at + t], [t, t],
+      [s0, t], [s0, 0], [s1, 0], [s1, t],
+      [Df + 2 * t, t], [Df + 2 * t, as + t], [Df + t, as + t], [Df + t, bs + t],
+      [Df + 2 * t, bs + t], [Df + 2 * t, W + t], [s1, W + t], [s1, W + 2 * t],
+      [s0, W + 2 * t], [s0, W + t], [t, W + t], [t, bt + t],
     ];
   }
 
   function frontPiece(p, j) {
-    const t = p.t, W = p.W, e = j.tipE;
+    const t = p.t, W = p.W;
     const fh = j.Dfull - p.gap;
     const [as, bs] = j.slotW;
     const s0 = j.smallC + t - j.smallTab / 2, s1 = j.smallC + t + j.smallTab / 2;
     return [
-      [-e, W + t], [-e, bs + t], [t, bs + t], [t, as + t], [-e, as + t], [-e, t],
-      [s0, t], [s0, -e], [s1, -e], [s1, t],
-      [fh + t, t], [fh + t, W + t], [s1, W + t], [s1, W + 2 * t + e],
-      [s0, W + 2 * t + e], [s0, W + t],
+      [0, W + t], [0, bs + t], [t, bs + t], [t, as + t], [0, as + t], [0, t],
+      [s0, t], [s0, 0], [s1, 0], [s1, t],
+      [fh + t, t], [fh + t, W + t], [s1, W + t], [s1, W + 2 * t],
+      [s0, W + 2 * t], [s0, W + t],
     ];
   }
 
@@ -114,37 +116,77 @@
     return { x, y, w, h, r };
   }
 
+  // Moves every edge of a closed polygon outward by d (mitred corners). The laser removes
+  // kerf/2 from every edge it cuts, so an outline offset by kerf/2 comes out at its drawn size.
+  function offsetPolygon(pts, d) {
+    if (!d) return pts;
+    const n = pts.length;
+    let area = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      area += a[0] * b[1] - b[0] * a[1];
+    }
+    const s = area >= 0 ? 1 : -1;
+    const normal = (a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+      return [s * dy / len, -s * dx / len];
+    };
+    return pts.map((v, i) => {
+      const n1 = normal(pts[(i + n - 1) % n], v), n2 = normal(v, pts[(i + 1) % n]);
+      const k = d / (1 + n1[0] * n2[0] + n1[1] * n2[1]);
+      return [v[0] + (n1[0] + n2[0]) * k, v[1] + (n1[1] + n2[1]) * k];
+    });
+  }
+
+  // Same for a rounded rectangle; d < 0 shrinks it (a hole: its edge recedes into the material).
+  function offsetRounded(r, d) {
+    return roundedRect(r.x - d, r.y - d, r.w + 2 * d, r.h + 2 * d, Math.max(0, r.r + d));
+  }
+
   function model(params) {
     const p = Object.assign({}, DEFAULTS, params);
     if (params && params.ov != null && params.kerf == null) p.kerf = params.ov / 2;
-    const j = joints(p);
+    // Cut allowance: the whole outline of every piece goes outward by half the kerf of its
+    // material, a hole inward. etalonKerf reproduces the reference drawing instead: the kerf
+    // only widens tabs and narrows slots, nothing else moves.
+    const full = !p.etalonKerf;
+    const e = full ? p.kerf / 2 : 0;
+    const ea = full ? p.kerfAcr / 2 : 0;
+    const j = joints(p, p.kerf + p.fit / 2); // as drawn
+    j.e = e;
+    const jn = full ? joints(p, p.fit / 2) : j; // as it must come out of the cut
     const t = p.t, W = p.W, H = p.H, Df = j.Dfull;
     const insH = Df - p.gap;
     const acrW = W - 2 * ACR_SIDE;
     const acrL = H + t + p.lip;
+    const stripY = acrL - p.tornOff - STRIP_H;
 
     const pieces = [
-      { id: "bottom", name: "Дно", material: "ply", pts: bottomPiece(p, j) },
-      { id: "top", name: "Верх с окном", material: "ply", pts: topPiece(p, j),
+      { id: "bottom", name: "Дно", material: "ply", pts: bottomPiece(p, jn) },
+      { id: "top", name: "Верх с окном", material: "ply", pts: topPiece(p, jn),
         holes: [roundedRect(t + p.frame, t + p.frame, W - 2 * p.frame, H - 2 * p.frame, WIN_R)] },
-      { id: "sideL", name: "Боковая Л", material: "ply", pts: sidePiece(p, j) },
+      { id: "sideL", name: "Боковая Л", material: "ply", pts: sidePiece(p, jn) },
       { id: "sideR", name: "Боковая П", material: "ply",
-        pts: sidePiece(p, j).map(([x, y]) => [Df + 2 * t - x, y]) },
-      { id: "back", name: "Задняя", material: "ply", pts: backPiece(p, j) },
-      { id: "front", name: "Передняя", material: "ply", pts: frontPiece(p, j) },
+        pts: sidePiece(p, jn).map(([x, y]) => [Df + 2 * t - x, y]) },
+      { id: "back", name: "Задняя", material: "ply", pts: backPiece(p, jn) },
+      { id: "front", name: "Передняя", material: "ply", pts: frontPiece(p, jn) },
       { id: "ins1", name: "Вкладка 1", material: "ply", pts: rectPts(H, insH) },
       { id: "ins2", name: "Вкладка 2", material: "ply", pts: rectPts(H, insH) },
+      // The engraved band runs to the drawn outline, so it reaches the cut edge whatever the kerf.
       { id: "acrylic", name: "Оргстекло", material: "acrylic",
-        rounded: roundedRect(0, 0, acrW, acrL, ACR_R),
-        strip: { x: 0, y: acrL - p.tornOff - STRIP_H, w: acrW, h: STRIP_H },
+        rounded: offsetRounded(roundedRect(ea, ea, acrW, acrL, ACR_R), ea),
+        off: [-ea, -ea],
+        strip: { x: 0, y: ea + stripY, w: acrW + 2 * ea, h: STRIP_H },
         torn: {
-          x: acrW / 2 + TORN_DX_FROM_CENTER,
-          y: acrL - p.tornOff - STRIP_H + TORN_DY_FROM_STRIP,
+          x: ea + acrW / 2 + TORN_DX_FROM_CENTER,
+          y: ea + stripY + TORN_DY_FROM_STRIP,
           d: TORN_D, scale: PT,
         } },
     ];
     for (const pc of pieces) {
       if (pc.pts) {
+        pc.pts = offsetPolygon(pc.pts, e);
+        if (pc.holes) pc.holes = pc.holes.map((h) => offsetRounded(h, -e));
         const mx = Math.min(...pc.pts.map((q) => q[0]));
         const my = Math.min(...pc.pts.map((q) => q[1]));
         if (mx || my) {

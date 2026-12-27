@@ -299,8 +299,14 @@
 
   // ---------------------------------------------------------------- acrylic
 
+  // On an acrylic sheet the sheet's kerf is the kerf in acrylic: the lid outline goes outward
+  // by half of it. In a common-line grid the pitch is then the lid size plus one kerf, which
+  // is exactly what one shared cut removes.
   function lidPiece(card, sheet) {
-    return boxModel(card.size, { t: sheet.t, kerf: 0.15, fit: 0.05 }).pieces.find((p) => p.id === "acrylic");
+    const size = card.size;
+    const params = { W: size.W, H: size.H, D: size.D, frame: size.frame, gap: size.gap, tornOff: size.tornOff, acr: size.acr, t: sheet.t };
+    if (isFinite(sheet.kerf)) params.kerfAcr = sheet.kerf;
+    return BG.model(params).pieces.find((p) => p.id === "acrylic");
   }
 
   // Ways to arrange n lids of one size as grid blocks: a full cols×rows block plus a one-row remainder.

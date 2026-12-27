@@ -161,9 +161,10 @@ function newAcrCard(sizeId, max) {
 function defaultState() {
   const cp = configuratorParams();
   const t = cp.t || BoxGeometry.DEFAULTS.t, kerf = cp.kerf != null ? cp.kerf : BoxGeometry.DEFAULTS.kerf, fit = cp.fit != null ? cp.fit : BoxGeometry.DEFAULTS.fit;
+  const kerfAcr = cp.kerfAcr != null ? cp.kerfAcr : BoxGeometry.DEFAULTS.kerfAcr;
   return {
     material: "ply",
-    sheet: { W: 600, H: 400, t, kerf, fit, grain: "x", gap: 1, edge: 5, nest: true, acr: cp.acr || BoxGeometry.DEFAULTS.acr, commonLine: true },
+    sheet: { W: 600, H: 400, t, kerf, kerfAcr, fit, grain: "x", gap: 1, edge: 5, nest: true, acr: cp.acr || BoxGeometry.DEFAULTS.acr, commonLine: true },
     cards: { ply: [newPlyCard("std-99", true)], acr: [newAcrCard("std-99", true)] },
     grain: Object.assign({}, NS.DEFAULT_GRAIN),
   };
@@ -190,7 +191,8 @@ function sizeOf(card) {
 }
 function buildSpec() {
   const s = state.sheet;
-  const sheet = { W: +s.W, H: +s.H, t: +s.t, kerf: +s.kerf, fit: +s.fit, grain: s.grain, gap: +s.gap, edge: +s.edge, nest: !!s.nest, acr: +s.acr, commonLine: !!s.commonLine };
+  // the sheet's kerf is the kerf of the material being cut
+  const sheet = { W: +s.W, H: +s.H, t: +s.t, kerf: state.material === "acr" ? +s.kerfAcr : +s.kerf, fit: +s.fit, grain: s.grain, gap: +s.gap, edge: +s.edge, nest: !!s.nest, acr: +s.acr, commonLine: !!s.commonLine };
   return {
     material: state.material, sheet, grain: state.grain,
     cards: cards().map((c) => state.material === "acr"
@@ -259,11 +261,12 @@ function renderPanel() {
   if (acr) {
     h += `<div class="row"><label>Толщина оргстекла</label>${field("acr", s.acr)}<span class="unit">мм</span></div>
       <div class="row"><label>Фанера коробок <small>длина крышки = H + толщина фанеры</small></label>${field("t", s.t)}<span class="unit">мм</span></div>
+      <div class="row"><label>Рез <small>в оргстекле; контур крышки +½ наружу</small></label>${field("kerfAcr", s.kerfAcr, "0.05")}<span class="unit">мм</span></div>
       <div class="row"><label>Зазор / поле <small>между блоками / от края</small></label>${field("gap", s.gap, "0.5")}<span class="x">/</span>${field("edge", s.edge, "1")}<span class="unit">мм</span></div>
       <label class="check"><input type="checkbox" data-field="commonLine" ${s.commonLine ? "checked" : ""}>Общий рез: крышки сеткой вплотную</label>`;
   } else {
     h += `<div class="row"><label>Толщина <small>замер штангенциркулем</small></label>${field("t", s.t)}<span class="unit">мм</span></div>
-      <div class="row"><label>Рез / натяг</label>${field("kerf", s.kerf, "0.05")}<span class="x">/</span>${field("fit", s.fit, "0.05")}<span class="unit">мм</span></div>
+      <div class="row"><label>Рез / натяг <small>контур деталей +½ реза наружу</small></label>${field("kerf", s.kerf, "0.05")}<span class="x">/</span>${field("fit", s.fit, "0.05")}<span class="unit">мм</span></div>
       <div class="row"><label>Волокна листа</label></div>
       <div class="row">${segment("grain", [["x", "⟷ по ширине"], ["y", "↕ по высоте"], ["none", "неважно"]], s.grain, "wide")}</div>
       <div class="row"><label>Зазор / поле <small>между деталями / от края</small></label>${field("gap", s.gap, "0.5")}<span class="x">/</span>${field("edge", s.edge, "1")}<span class="unit">мм</span></div>

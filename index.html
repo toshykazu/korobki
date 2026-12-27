@@ -196,7 +196,8 @@
     </div>
     <div class="group">
       <h2>Рез и окно</h2>
-      <div class="param"><label>Толщина реза <small>kerf; ширина реза лазера, наружные торцы +k/2</small></label><input data-p="kerf" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
+      <div class="param"><label>Рез фанеры <small>ширина реза лазера; весь контур деталей +½ наружу</small></label><input data-p="kerf" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
+      <div class="param"><label>Рез оргстекла <small>ширина реза в оргстекле; контур крышки +½ наружу</small></label><input data-p="kerfAcr" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
       <div class="param"><label>Натяг <small>плотность шип/паз сверх реза, суммарно</small></label><input data-p="fit" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
       <div class="param"><label>Рамка окна <small>от внутреннего края</small></label><input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
       <div class="param"><label>Надпись TORN <small>от переднего края крышки</small></label><input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></div>
@@ -434,7 +435,8 @@ function highlightFor(param) {
     case "acr": case "tornOff": return new Set(["acrylic"]);
     case "gap": return new Set(["acrylic", "sideL", "sideR", "back", "front"]);
     case "frame": return new Set(["top"]);
-    case "kerf": return new Set(["top"]);
+    case "kerf": return new Set(["bottom", "top", "sideL", "sideR", "back", "front", "ins1", "ins2"]);
+    case "kerfAcr": return new Set(["acrylic"]);
     case "fit": return new Set(["bottom", "top", "sideL", "sideR", "back", "front"]);
     default: return new Set();
   }
@@ -470,7 +472,13 @@ function dimsFor(param, m) {
     case "kerf": {
       const e = p.kerf / 2;
       return [{ a: [-t - e, H + t + e, Df + t], b: [W + t + e, H + t + e, Df + t], dir: [0, 0.3, 1], dist: 14,
-        label: `верх ${fmt(W + 2 * t + p.kerf, 2)} · торцы +${fmt(e, 3)}` }];
+        label: `на чертеже ${fmt(W + 2 * t + p.kerf, 2)} · каждая кромка +${fmt(e, 3)}` }];
+    }
+    case "kerfAcr": {
+      const e = p.kerfAcr / 2, s = BG.ACR_SIDE;
+      const yF = H + t + p.lip + e + slide * H * 0.8, zTop = fh + p.acr;
+      return [{ a: [s - e, yF, zTop], b: [W - s + e, yF, zTop], dir: [0, 1, 0.3], dist: 12,
+        label: `на чертеже ${fmt(W - 2 * s + p.kerfAcr, 2)} · каждая кромка +${fmt(e, 3)}` }];
     }
   }
   return [];
@@ -513,7 +521,7 @@ function drawDim(dm, project) {
 function fmt(v, d = 1) { return (+v.toFixed(d)).toString().replace(".", ","); }
 
 function sheetDims(pc, m) {
-  const p = m.p, j = m.j, t = p.t, e = j.tipE, W = p.W, H = p.H, Df = j.Dfull;
+  const p = m.p, j = m.j, t = p.t, e = j.e, W = p.W, H = p.H, Df = j.Dfull;
   const w = pc.w, h = pc.h;
   const off = pc.off || [0, 0];
   const nx = (x) => x - off[0], ny = (y) => y - off[1];
@@ -527,7 +535,7 @@ function sheetDims(pc, m) {
       D([0, 0], [w, 0], 44, F(w));
       D([0, 0], [0, h], -28, F(h));
       D([nx(aw + t), 0], [nx(bw + t), 0], 12, `шип ${F(tabWw)}`);
-      D([nx(W + t), ny(ah + t)], [w, ny(ah + t)], 12, F(t + e));
+      D([nx(W + t + e), ny(ah + t)], [w, ny(ah + t)], 12, F(t));
       D([0, ny(ah + t)], [0, ny(bh + t)], -12, `шип ${F(tabHw)}`);
       break;
     }
@@ -539,7 +547,7 @@ function sheetDims(pc, m) {
       D([hole.x + hole.w / 2, hole.y], [hole.x + hole.w / 2, hole.y + hole.h], 0, `окно ${F(hole.h)}`);
       D([0, hole.y + hole.h * 0.25], [hole.x, hole.y + hole.h * 0.25], 0, F(hole.x));
       D([0, ny(sh0 + t)], [0, ny(sh1 + t)], -12, `паз ${F(slotHw)}`);
-      D([0, ny(sh1 + t)], [nx(t), ny(sh1 + t)], -12, F(t + e));
+      D([0, ny(sh1 + t)], [nx(t - e), ny(sh1 + t)], -12, F(t));
       D([nx(sw0 + t), h], [nx(sw1 + t), h], -12, `паз ${F(slotWw)}`);
       break;
     }
@@ -551,7 +559,7 @@ function sheetDims(pc, m) {
       D([nx(n0), 0], [nx(n1), 0], 12, `вырез ${F(j.smallSlot)}`);
       D([0, 0], [nx(j.smallC + t), 0], 28, F(j.smallC + t + e));
       D([w, ny(at + t)], [w, ny(bt + t)], 12, `шип ${F(tabHw)}`);
-      D([nx(Df + t), ny(at + t)], [w, ny(at + t)], 12, F(t + e));
+      D([nx(Df + t + e), ny(at + t)], [w, ny(at + t)], 12, F(t));
       D([0, ny(sh0 + t)], [0, ny(sh1 + t)], -12, `паз ${F(slotHw)}`);
       if (pc.id === "sideR")
         for (const dm of dims) { dm.a = [w - dm.a[0], dm.a[1]]; dm.b = [w - dm.b[0], dm.b[1]]; dm.off = -dm.off; }
@@ -563,7 +571,7 @@ function sheetDims(pc, m) {
       D([0, 0], [w, 0], 44, F(w));
       D([0, 0], [0, h], -28, F(h));
       D([0, ny(aw + t)], [0, ny(bw + t)], -12, `шип ${F(tabWw)}`);
-      D([0, ny(aw + t)], [nx(t), ny(aw + t)], -12, F(t + e));
+      D([0, ny(aw + t)], [nx(t - e), ny(aw + t)], -12, F(t));
       D([w, ny(sw0 + t)], [w, ny(sw1 + t)], 12, `паз ${F(slotWw)}`);
       D([nx(s0), 0], [nx(s1), 0], 12, `шип ${F(j.smallTab)}`);
       D([nx(c + t), 0], [w, 0], 28, F(j.smallC + t + e));
@@ -575,7 +583,7 @@ function sheetDims(pc, m) {
       D([0, 0], [0, h], -28, F(h));
       D([nx(s0), 0], [nx(s1), 0], 12, `шип ${F(j.smallTab)}`);
       D([0, 0], [nx(j.smallC + t), 0], 28, F(j.smallC + t + e));
-      D([nx(s0), 0], [nx(s0), ny(t)], -12, F(t + e));
+      D([nx(s0), 0], [nx(s0), ny(t - e)], -12, F(t));
       D([0, ny(sw0 + t)], [0, ny(sw1 + t)], -12, `паз ${F(slotWw)}`);
       break;
     }

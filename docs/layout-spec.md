@@ -51,8 +51,12 @@ was decided and why. Code: `nesting.js` (engine and SVG export), `sizes.js` (box
 
 ## Acrylic
 
-- Same page, material switch. The sheet asks for the acrylic thickness and the **plywood
-  thickness of the boxes** (lid length = H + t); the latter is shared with the plywood sheet.
+- Same page, material switch. The sheet asks for the acrylic thickness, the **plywood
+  thickness of the boxes** (lid length = H + t; shared with the plywood sheet) and the
+  **kerf in acrylic** (its own value, not the plywood kerf).
+- **Cut allowance**: as on plywood, the whole outline of a piece goes outward by half the
+  sheet's kerf, so the piece comes out of the cut at its intended size. In a common-line grid
+  the pitch is therefore the lid size plus one kerf — exactly what the one shared cut removes.
 - **Common-line cutting**: lids of one size are packed as zero-gap grid blocks; each shared
   straight edge is cut once (large cut-time saving). Corner arcs (r 1.39) stay on every lid.
   Different sizes are separate blocks with the normal gap. A checkbox turns it off.
