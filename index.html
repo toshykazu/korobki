@@ -272,10 +272,9 @@ function currentScene() {
   const key = JSON.stringify([params, explode, slide]);
   if (key !== sceneKey) {
     const m = BG.model(params);
-    // The preview shows the box as it comes out of the cut. Drawn with the cut allowance the
-    // pieces would sink into each other by kerf/2 and every joint would show a pair of lines.
-    const cut = BG.model(Object.assign({}, params, { kerf: 0, kerfAcr: 0 }));
-    scene = { m, mesh: BoxRender.buildMesh(cut, BG.placements(cut, { explode, slide })) };
+    // The preview shows the pieces as drawn, cut allowance included, so that changing the
+    // kerf is seen on the box (the owner checks a parameter by exaggerating it).
+    scene = { m, mesh: BoxRender.buildMesh(m, BG.placements(m, { explode, slide })) };
     sceneKey = key;
     if (renderer) renderer.setMesh(scene.mesh);
   }
