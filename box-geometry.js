@@ -30,6 +30,19 @@
     tornOff: STRIP_FRONT,
   };
 
+  // Sensible ranges for the cut and fit parameters. The pages hold their inputs inside these
+  // unless the owner ticks "free input" (for testing by exaggeration, e.g. a 16 mm kerf).
+  // The engine itself never clamps. A negative fit is a clearance (room for glue).
+  const LIMITS = {
+    kerf: { min: 0, max: 0.5 },
+    kerfAcr: { min: 0, max: 0.5 },
+    fit: { min: -0.1, max: 0.3 },
+  };
+  function clampParam(name, v) {
+    const l = LIMITS[name];
+    return l ? Math.min(l.max, Math.max(l.min, v)) : v;
+  }
+
   // Joint coordinates in the piece frame; g = how much a tab is wider (and a slot narrower)
   // than the nominal joint width.
   function joints(p, g) {
@@ -254,5 +267,5 @@
     return list;
   }
 
-  return { DEFAULTS, model, placements, TORN_D, PT, STRIP_H, STRIP_FRONT, ACR_SIDE, ACR_R, INS_CLEAR };
+  return { DEFAULTS, LIMITS, clampParam, model, placements, TORN_D, PT, STRIP_H, STRIP_FRONT, ACR_SIDE, ACR_R, INS_CLEAR };
 });

@@ -32,6 +32,11 @@
   input.num { width: 64px; font: 13px "SF Mono", ui-monospace, Menlo, monospace; text-align: right; padding: 4px 6px;
     border: 1px solid var(--line); border-radius: 3px; background: #fffdf8; color: var(--ink); }
   input.num:focus { outline: none; border-color: var(--accent); }
+  input.num.clamped, input.num.clamped:focus { border-color: var(--bad); background: #fbeae7; }
+  .check.free { font-size: 12px; color: var(--ink-2); margin-top: -2px; }
+  .check.free { align-items: flex-start; }
+  .check.free input { margin-top: 1px; }
+  .check.free small { display: block; font-size: 10.5px; }
   .unit { color: var(--ink-2); font-size: 11px; width: 20px; }
   .x { color: var(--ink-2); }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fffdf8; }
@@ -182,7 +187,16 @@ function loadState() {
     };
   } catch (e) { return d; }
 }
+// Kerf and fit stay inside BoxGeometry.LIMITS unless "free input" is ticked. Free input is
+// never remembered: every page load starts limited, and values saved in free mode are clamped.
+let freeMode = false;
+function clampSheet() {
+  if (freeMode) return;
+  for (const k of Object.keys(BoxGeometry.LIMITS))
+    if (isFinite(+state.sheet[k])) state.sheet[k] = BoxGeometry.clampParam(k, +state.sheet[k]);
+}
 let state = loadState();
+clampSheet();
 const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
 
 const cards = () => state.cards[state.material];
@@ -208,7 +222,12 @@ const fmt = (v) => String(+(+v).toFixed(3));
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 const segment = (act, opts, on, cls = "") =>
   `<span class="seg ${cls}">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${v === on ? "on" : ""}">${l}</button>`).join("")}</span>`;
-const field = (path, v, step = "0.1") => `<input class="num" type="number" step="${step}" data-field="${path}" value="${fmt(v)}">`;
+const field = (path, v, step = "0.1") => {
+  const l = BoxGeometry.LIMITS[path];
+  const lim = l && !freeMode ? ` min="${l.min}" max="${l.max}" title="от ${fmt(l.min)} до ${fmt(l.max)} мм"` : "";
+  return `<input class="num" type="number" step="${step}" data-field="${path}" value="${fmt(v)}"${lim}>`;
+};
+const freeCheck = () => `<label class="check free"><input type="checkbox" data-free ${freeMode ? "checked" : ""}><span>Свободный ввод<small>рез и натяг без пределов — для проверок</small></span></label>`;
 const stepper = (ci, entry, e) =>
   `<span class="step"><button data-act="dec" data-ci="${ci}" data-entry="${entry}">−</button>` +
   `<input type="number" min="0" step="1" data-ci="${ci}" data-entry="${entry}" ${e.max ? "disabled placeholder=\"—\" value=\"\"" : `value="${e.n}"`}>` +
@@ -261,12 +280,14 @@ function renderPanel() {
   if (acr) {
     h += `<div class="row"><label>Толщина оргстекла</label>${field("acr", s.acr)}<span class="unit">мм</span></div>
       <div class="row"><label>Фанера коробок <small>длина крышки = H + толщина фанеры</small></label>${field("t", s.t)}<span class="unit">мм</span></div>
-      <div class="row"><label>Рез <small>в оргстекле; контур крышки +½ наружу</small></label>${field("kerfAcr", s.kerfAcr, "0.05")}<span class="unit">мм</span></div>
+      <div class="row"><label>Рез <small>в оргстекле; контур крышки +½ наружу</small></label>${field("kerfAcr", s.kerfAcr, "0.01")}<span class="unit">мм</span></div>
+      ${freeCheck()}
       <div class="row"><label>Зазор / поле <small>между блоками / от края</small></label>${field("gap", s.gap, "0.5")}<span class="x">/</span>${field("edge", s.edge, "1")}<span class="unit">мм</span></div>
       <label class="check"><input type="checkbox" data-field="commonLine" ${s.commonLine ? "checked" : ""}>Общий рез: крышки сеткой вплотную</label>`;
   } else {
     h += `<div class="row"><label>Толщина <small>замер штангенциркулем</small></label>${field("t", s.t)}<span class="unit">мм</span></div>
-      <div class="row"><label>Рез / натяг <small>контур деталей +½ реза наружу</small></label>${field("kerf", s.kerf, "0.05")}<span class="x">/</span>${field("fit", s.fit, "0.05")}<span class="unit">мм</span></div>
+      <div class="row"><label>Рез / натяг <small>контур деталей +½ реза наружу</small></label>${field("kerf", s.kerf, "0.01")}<span class="x">/</span>${field("fit", s.fit, "0.01")}<span class="unit">мм</span></div>
+      ${freeCheck()}
       <div class="row"><label>Волокна листа</label></div>
       <div class="row">${segment("grain", [["x", "⟷ по ширине"], ["y", "↕ по высоте"], ["none", "неважно"]], s.grain, "wide")}</div>
       <div class="row"><label>Зазор / поле <small>между деталями / от края</small></label>${field("gap", s.gap, "0.5")}<span class="x">/</span>${field("edge", s.edge, "1")}<span class="unit">мм</span></div>
@@ -337,6 +358,14 @@ panel.addEventListener("change", (ev) => {
   } else if (el.type === "checkbox" && el.dataset.field) {
     state.sheet[el.dataset.field] = el.checked;
     save(); schedule();
+  } else if (el.hasAttribute("data-free")) {
+    freeMode = el.checked;
+    clampSheet();
+    save(); renderPanel(); schedule();
+  } else if (el.classList.contains("clamped")) {
+    // show the value actually used once the owner leaves the field
+    el.value = fmt(state.sheet[el.dataset.field]);
+    el.classList.remove("clamped");
   }
 });
 panel.addEventListener("input", (ev) => {
@@ -344,7 +373,9 @@ panel.addEventListener("input", (ev) => {
   const v = parseFloat(el.value);
   if (el.dataset.field && el.type === "number") {
     if (!isFinite(v)) return;
-    state.sheet[el.dataset.field] = v;
+    const c = freeMode ? v : BoxGeometry.clampParam(el.dataset.field, v);
+    el.classList.toggle("clamped", c !== v);
+    state.sheet[el.dataset.field] = c;
   } else if (el.dataset.entry) {
     const e = entryOf(+el.dataset.ci, el.dataset.entry);
     e.n = isFinite(v) && v >= 0 ? Math.floor(v) : 0;

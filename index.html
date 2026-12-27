@@ -88,6 +88,10 @@
     color: var(--ink);
   }
   .param input:focus { outline: none; border-color: var(--accent); }
+  .param input.clamped, .param input.clamped:focus { border-color: #b3261e; background: #fbeae7; }
+  .free { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink-2); margin: 2px 0 9px; cursor: pointer; }
+  .free input { accent-color: var(--ink); position: relative; top: 2px; }
+  .free small { display: block; font-size: 10.5px; }
   .param .unit { width: 24px; color: var(--ink-2); font-size: 11px; }
 
   #warnings { padding: 0 20px; }
@@ -198,9 +202,10 @@
     </div>
     <div class="group">
       <h2>Рез и окно</h2>
-      <div class="param"><label>Рез фанеры <small>ширина реза лазера; весь контур деталей +½ наружу</small></label><input data-p="kerf" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
-      <div class="param"><label>Рез оргстекла <small>ширина реза в оргстекле; контур крышки +½ наружу</small></label><input data-p="kerfAcr" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
-      <div class="param"><label>Натяг <small>плотность шип/паз сверх реза, суммарно</small></label><input data-p="fit" type="number" step="0.05" min="0"><span class="unit">мм</span></div>
+      <div class="param"><label>Рез фанеры <small>ширина реза лазера; весь контур деталей +½ наружу</small></label><input data-p="kerf" type="number" step="0.01"><span class="unit">мм</span></div>
+      <div class="param"><label>Рез оргстекла <small>ширина реза в оргстекле; контур крышки +½ наружу</small></label><input data-p="kerfAcr" type="number" step="0.01"><span class="unit">мм</span></div>
+      <div class="param"><label>Натяг <small>плотность шип/паз сверх реза, суммарно</small></label><input data-p="fit" type="number" step="0.01"><span class="unit">мм</span></div>
+      <label class="free"><input type="checkbox" id="freeMode"><span>Свободный ввод<small>рез и натяг без пределов — для проверок</small></span></label>
       <div class="param"><label>Рамка окна <small>от внутреннего края</small></label><input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
       <div class="param"><label>Надпись TORN <small>от переднего края крышки</small></label><input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></div>
     </div>
@@ -642,14 +647,42 @@ function exportSVG(which) {
   URL.revokeObjectURL(a.href);
 }
 
+// Kerf and fit stay inside BG.LIMITS unless "free input" is ticked. Free input is never
+// remembered: every page load starts limited, and values saved in free mode are clamped.
+const freeBox = document.getElementById("freeMode");
+function applyLimits() {
+  const free = freeBox.checked;
+  let changed = false;
+  for (const [k, l] of Object.entries(BG.LIMITS)) {
+    const inp = document.querySelector(`#panel input[data-p="${k}"]`);
+    if (free) { inp.removeAttribute("min"); inp.removeAttribute("max"); inp.title = ""; continue; }
+    inp.min = l.min; inp.max = l.max;
+    inp.title = `от ${fmt(l.min)} до ${fmt(l.max)} мм`;
+    const c = BG.clampParam(k, params[k]);
+    if (c !== params[k]) { params[k] = c; changed = true; }
+    inp.value = params[k];
+    inp.classList.remove("clamped");
+  }
+  if (changed) store.set(JSON.stringify(params));
+  return changed;
+}
+freeBox.addEventListener("change", () => { if (applyLimits()) render(); });
+applyLimits();
+
 for (const input of document.querySelectorAll("#panel input[data-p]")) {
   input.value = params[input.dataset.p];
   input.addEventListener("input", () => {
-    const v = parseFloat(input.value);
-    if (!isFinite(v)) return;
+    const raw = parseFloat(input.value);
+    if (!isFinite(raw)) return;
+    const v = freeBox.checked ? raw : BG.clampParam(input.dataset.p, raw);
+    input.classList.toggle("clamped", v !== raw);
     params[input.dataset.p] = v;
     store.set(JSON.stringify(params));
     render();
+  });
+  input.addEventListener("change", () => {
+    // show the value actually used once the owner leaves the field
+    if (input.classList.contains("clamped")) { input.value = params[input.dataset.p]; input.classList.remove("clamped"); }
   });
   input.addEventListener("focus", () => { focusParam = input.dataset.p; render(); });
   input.addEventListener("blur", () => { focusParam = null; render(); });
