@@ -9,6 +9,11 @@
   const SMALL_C = 21.5 / 46.6;
   const WIN_R = 1.6;
   const ACR_SIDE = 0.3;
+  // The inserts go in last, into the fixed opening between the front and back walls, so a
+  // zero-clearance fit does not go in (plywood thickness, wall squareness, glue in the corners).
+  // Their length after cutting is H minus this clearance; their height stays exactly D (the lid
+  // slides on their top edges). Not a UI parameter on purpose: it does not depend on the box.
+  const INS_CLEAR = 0.2;
   const ACR_R = 1.3891;
   const STRIP_H = 22.0232;
   const STRIP_FRONT = 6.5;
@@ -157,6 +162,7 @@
     const jn = full ? joints(p, p.fit / 2) : j; // as it must come out of the cut
     const t = p.t, W = p.W, H = p.H, Df = j.Dfull;
     const insH = Df - p.gap;
+    const insL = full ? H - INS_CLEAR : H; // the reference drawing has no clearance
     const acrW = W - 2 * ACR_SIDE;
     const acrL = H + t + p.lip;
     const stripY = acrL - p.tornOff - STRIP_H;
@@ -170,8 +176,8 @@
         pts: sidePiece(p, jn).map(([x, y]) => [Df + 2 * t - x, y]) },
       { id: "back", name: "Задняя", material: "ply", pts: backPiece(p, jn) },
       { id: "front", name: "Передняя", material: "ply", pts: frontPiece(p, jn) },
-      { id: "ins1", name: "Вкладка 1", material: "ply", pts: rectPts(H, insH) },
-      { id: "ins2", name: "Вкладка 2", material: "ply", pts: rectPts(H, insH) },
+      { id: "ins1", name: "Вкладка 1", material: "ply", pts: rectPts(insL, insH) },
+      { id: "ins2", name: "Вкладка 2", material: "ply", pts: rectPts(insL, insH) },
       // The engraved band runs to the drawn outline, so it reaches the cut edge whatever the kerf.
       { id: "acrylic", name: "Оргстекло", material: "acrylic",
         rounded: offsetRounded(roundedRect(ea, ea, acrW, acrL, ACR_R), ea),
@@ -201,7 +207,7 @@
         pc.h = pc.rounded.h;
       }
     }
-    return { p, j, Dfull: Df, pieces };
+    return { p, j, Dfull: Df, insClear: H - insL, pieces };
   }
 
   function placements(m, opts) {
@@ -231,10 +237,10 @@
         origin: [-t, H, -t], u: [0, 0, 1], v: [1, 0, 0], ext: [0, 1, 0],
         offset: [0, ex, 0] },
       { piece: by("ins1"), th: t,
-        origin: [t, 0, 0], u: [0, 1, 0], v: [0, 0, 1], ext: [-1, 0, 0],
+        origin: [t, m.insClear / 2, 0], u: [0, 1, 0], v: [0, 0, 1], ext: [-1, 0, 0],
         offset: [-ex * 0.45, 0, 0] },
       { piece: by("ins2"), th: t,
-        origin: [W - t, 0, 0], u: [0, 1, 0], v: [0, 0, 1], ext: [1, 0, 0],
+        origin: [W - t, m.insClear / 2, 0], u: [0, 1, 0], v: [0, 0, 1], ext: [1, 0, 0],
         offset: [ex * 0.45, 0, 0] },
       { piece: by("acrylic"), th: p.acr,
         origin: [ACR_SIDE, 0, Df - p.gap], u: [1, 0, 0], v: [0, 1, 0], ext: [0, 0, 1],
@@ -248,5 +254,5 @@
     return list;
   }
 
-  return { DEFAULTS, model, placements, TORN_D, PT, STRIP_H, STRIP_FRONT, ACR_SIDE, ACR_R };
+  return { DEFAULTS, model, placements, TORN_D, PT, STRIP_H, STRIP_FRONT, ACR_SIDE, ACR_R, INS_CLEAR };
 });

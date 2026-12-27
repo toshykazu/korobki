@@ -177,5 +177,26 @@ for (const pn of nominal.pieces) {
   }
 }
 
+// Зазор вкладок по длине: вкладка встаёт последней между передней и задней стенками (проём
+// ровно H), поэтому после реза она короче H на INS_CLEAR, высота ровно D. Проверяется для
+// каждого встроенного размера и нескольких kerf; в 3D вкладка стоит по центру проёма.
+{
+  const sizes = require("./sizes.js").list();
+  for (const s of sizes) for (const kerf of [0, 0.15, 0.3]) {
+    const m = BG.model({ W: s.W, H: s.H, D: s.D, frame: s.frame, gap: s.gap, tornOff: s.tornOff, acr: s.acr, kerf });
+    for (const id of ["ins1", "ins2"]) {
+      const pc = m.pieces.find((q) => q.id === id);
+      const len = pc.w - kerf, hgt = pc.h - kerf;
+      const pl = BG.placements(m).find((q) => q.piece === pc);
+      const start = pl.origin[1] + kerf / 2; // кромка после реза вдоль H
+      const ok = Math.abs(len - (s.H - BG.INS_CLEAR)) < 1e-9 && Math.abs(hgt - s.D) < 1e-9 &&
+        Math.abs(start - BG.INS_CLEAR / 2) < 1e-9;
+      if (!ok) fail++;
+      if (!ok || id === "ins1" && kerf === 0.15)
+        console.log(`${ok ? "OK  " : "FAIL"} вкладка ${s.W}x${s.H}x${s.D} kerf ${kerf}: ${len.toFixed(3)}x${hgt.toFixed(3)} в проёме ${s.H} (зазор ${(s.H - len).toFixed(3)}, по ${start.toFixed(3)} с торца)`);
+    }
+  }
+}
+
 console.log(fail ? `\n${fail} FAIL` : "\nВсё сходится с эталоном.");
 process.exit(fail ? 1 : 0);

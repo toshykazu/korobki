@@ -180,8 +180,9 @@ function checkGrain(name, spec, r) {
   ok(grid.cols * grid.rows === 2 && Math.abs(grid.w - grid.cols * lid(0.3).w) < 1e-9 && Math.abs(grid.h - grid.rows * lid(0.3).h) < 1e-9,
     "common-line pitch = lid size + one kerf");
   const ins = (kerf) => N.solve(ply(plySheet(300, 200, { kerf }), [card(s99, { n: 0 }, { ins: { n: 1 } })])).placed[0].item;
-  ok(Math.abs(ins(0).w - 99.4) < 1e-9 && Math.abs(ins(0).h - 44.2) < 1e-9, "insert at kerf 0 has the nominal size");
-  ok(Math.abs(ins(0.2).w - 99.6) < 1e-9 && Math.abs(ins(0.2).h - 44.4) < 1e-9, "insert outline grows by the plywood sheet's kerf on both axes");
+  const insL = 99.4 - require("./box-geometry.js").INS_CLEAR; // shorter than the opening by the clearance
+  ok(Math.abs(ins(0).w - insL) < 1e-9 && Math.abs(ins(0).h - 44.2) < 1e-9, "insert at kerf 0 has the nominal size (H minus clearance)");
+  ok(Math.abs(ins(0.2).w - insL - 0.2) < 1e-9 && Math.abs(ins(0.2).h - 44.4) < 1e-9, "insert outline grows by the plywood sheet's kerf on both axes");
 }
 
 console.log(`${checks - fails}/${checks} checks passed`);
