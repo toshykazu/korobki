@@ -781,7 +781,7 @@ view.addEventListener("pointerdown", (e) => {
 });
 view.addEventListener("pointermove", (e) => {
   if (!drag) return;
-  cam.theta = drag.theta + (e.clientX - drag.x) * 0.008;
+  cam.theta = drag.theta - (e.clientX - drag.x) * 0.008;
   cam.phi = Math.max(-1.5, Math.min(1.5, drag.phi + (e.clientY - drag.y) * 0.008));
   render();
 });
