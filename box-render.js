@@ -1,7 +1,20 @@
 // 3D preview of the box: turns the pieces of box-geometry.js into triangle meshes and draws
-// them with WebGL. Visibility is decided per pixel by the depth buffer, so no ordering of
-// polygons is involved and the picture cannot change with the viewing angle.
-// buildMesh / pick are pure (node: require), createRenderer needs a browser canvas.
+// them with WebGL. buildMesh / pick are pure (node: require), createRenderer needs a canvas.
+//
+// Visibility is decided per pixel by the depth buffer. Until 2026-12 the preview was SVG:
+// whole polygons were sorted by their mean depth and painted back to front. No such order
+// is right for large faces that overlap in depth, so it jumped as the box turned: the TORN
+// letters landed under or over the engraved band one by one, hidden edges and the end of
+// the lid showed through the walls. Do not bring polygon sorting back in any form.
+//
+// Draw order (see draw()): plywood faces, opaque, writing depth -> plywood edge lines ->
+// the lid, blended, tested against depth but not writing it: far faces, band, letters, near
+// faces, lines. The lid is convex, so that order is exact from any side.
+//
+// The mesh is built from the model as drawn, cut allowance included, the same one the piece
+// card and the export use: every parameter of the panel must change the picture. With an
+// ordinary kerf the pieces therefore sink into each other by kerf/2 and the lines of a tab
+// and its slot run as a pair 0.1-0.2 mm apart; that is the drawing, not a rendering fault.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./vendor/earcut.min.js"));
   else root.BoxRender = factory(root.earcut);
@@ -203,7 +216,8 @@
       const piece = { id: pc.id, material: pc.material, faces: new Float32Array(faces), edges: segmentsToQuads(edges) };
 
       if (pc.strip) {
-        // The engraving lies in the lid's upper surface.
+        // The engraving lies exactly in the lid's upper surface; the lid's own faces write no
+        // depth, so nothing fights with it.
         const flat = (shapes) => {
           const f = [], e = [];
           for (const sh of shapes) {
@@ -225,7 +239,8 @@
     return { pieces, center, radius };
   }
 
-  // Each segment becomes a quad that the vertex shader widens on screen: both ends are
+  // Each segment becomes a quad that the vertex shader widens on screen (WebGL draws lines
+  // one pixel wide whatever lineWidth says): both ends are
   // sent with the opposite end attached, plus the side of the line the vertex is on.
   function segmentsToQuads(segs) {
     const out = new Float32Array(segs.length / 6 * 6 * LINE_STRIDE);
@@ -416,6 +431,8 @@
       const A = (far + near) / (far - near), B = -2 * far * near / (far - near);
       const sx = 2 * view.f / view.width, sy = 2 * view.f / view.height;
       const er = dot(right, eye), eu = dot(up, eye), ef = dot(fwd, eye);
+      // The same camera as project() in index.html, which places the dimension lines in the
+      // SVG above the canvas: change both together.
       const mvp = new Float32Array([
         sx * right[0], sy * up[0], A * fwd[0], fwd[0],
         sx * right[1], sy * up[1], A * fwd[1], fwd[1],
