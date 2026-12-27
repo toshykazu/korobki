@@ -56,44 +56,59 @@
   main { flex: 1; display: flex; min-height: 0; }
 
   #panel {
-    width: 288px;
+    --pad: 18px;
+    width: 344px;
     flex: none;
-    overflow-y: auto;
-    padding: 6px 0 18px;
+    display: flex;
+    flex-direction: column;
     border-right: 1px solid var(--line);
-    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    background: #faf7f1;
   }
-  .group { padding: 12px 20px 4px; }
-  .group + .group { border-top: 1px dashed var(--line); margin-top: 8px; }
-  .group h2 {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-    margin-bottom: 8px;
+  #settings { flex: 1; overflow: auto; scrollbar-width: thin; }
+  #panel section { padding: 16px var(--pad); }
+  #panel h2 { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; margin-bottom: 11px; }
+  #panel small, .unit { color: var(--ink-2); font-size: 12px; font-weight: 400; }
+  button {
+    background: none; color: inherit; cursor: pointer;
+    border: 1px solid transparent; border-radius: 5px;
+    font: 600 13px/1.3 -apple-system, "Segoe UI", sans-serif;
   }
-  .param { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-  .param label { flex: 1; font-size: 13px; }
-  .param label small { display: block; color: var(--ink-2); font-size: 10.5px; }
+  #panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .presets, .fields, .downloads { display: flex; gap: 7px; }
+  .presets { margin-bottom: 12px; }
+  .presets button { flex: 1; padding: 6px 0 9px; font-size: 12px; background: #fffdf8; border-color: var(--line); }
+  .presets svg { display: block; margin: 0 auto 3px; width: 58px; height: 40px; stroke: #514636; stroke-linejoin: round; }
+  .presets button:hover, .actions button:hover { border-color: var(--ink-2); }
+  .presets button[aria-pressed=true], .param input.changed { background: #fceadd; color: var(--accent-2); border-color: var(--accent); }
+  .param { display: flex; align-items: center; gap: 8px; }
   .param input {
-    width: 74px;
-    font-family: "SF Mono", ui-monospace, Menlo, monospace;
-    font-size: 13px;
-    text-align: right;
-    padding: 4px 6px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: #fffdf8;
-    color: var(--ink);
+    margin-left: auto; width: 92px; height: 34px; min-width: 0;
+    font: 15px "SF Mono", ui-monospace, Menlo, monospace;
+    padding: 0 8px; text-align: right; border: 1px solid #cfc5b7;
+    border-radius: 4px; background: #fffdf8; color: var(--ink);
   }
-  .param input:focus { outline: none; border-color: var(--accent); }
-  .param input.clamped, .param input.clamped:focus { border-color: #b3261e; background: #fbeae7; }
-  .free { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink-2); margin: 2px 0 9px; cursor: pointer; }
-  .free input { accent-color: var(--ink); position: relative; top: 2px; }
-  .param .unit { width: 24px; color: var(--ink-2); font-size: 11px; }
-
-  #warnings { padding: 0 20px; }
+  .fields .param { flex: 1; display: grid; gap: 4px; min-width: 0; color: var(--ink-2); font-size: 13px; }
+  .fields input { width: 100%; text-align: left; }
+  .param input.clamped { border-color: #b3261e; background: #fbeae7; }
+  .feedback { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; color: var(--ink-2); font-size: 12px; }
+  #undo { padding: 9px 0 0; color: var(--accent-2); font-size: 12px; }
+  #undo:hover { text-decoration: underline; }
+  details { border-top: 1px solid var(--line); padding: 0 var(--pad); }
+  summary, #openLaser { display: flex; align-items: center; gap: 10px; padding: 14px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after, #openLaser::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 4px; }
+  details[open] summary::after { transform: rotate(135deg); }
+  summary:hover, #openLaser:hover, #back:hover { color: var(--accent-2); }
+  .rows { display: grid; gap: 9px; padding-bottom: 16px; }
+  #panel .materials { background: #f0ebe1; border-block: 1px solid var(--line); padding-bottom: 0; }
+  #openLaser { width: 100%; border-radius: 0; border-top-color: var(--line); margin-top: 16px; }
+  #panel .flag { margin-left: auto; color: var(--accent-2); }
+  #back { color: var(--ink-2); padding: 4px 0; margin-bottom: 16px; }
+  #laser p { font-size: 13px; color: var(--ink-2); margin-bottom: 18px; }
+  .free { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .free input { accent-color: var(--accent); width: 16px; height: 16px; }
+  #warnings { padding: 0 var(--pad); overflow: auto; max-height: 25%; }
+  #warnings:not(:empty) { padding-bottom: 8px; }
   #warnings .warn {
     margin-top: 8px;
     padding: 7px 10px;
@@ -103,21 +118,12 @@
     border-left: 3px solid var(--accent);
   }
 
-  .actions { padding: 16px 20px 0; display: flex; flex-direction: column; gap: 8px; }
-  button {
-    font: 600 13px/1 -apple-system, "Segoe UI", sans-serif;
-    padding: 10px 12px;
-    border-radius: 3px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    letter-spacing: 0.02em;
-  }
-  button.primary { background: var(--accent); color: #fff8f2; }
-  button.primary:hover { background: var(--accent-2); }
-  button.secondary { background: none; border-color: var(--ink-2); color: var(--ink); }
-  button.secondary:hover { border-color: var(--ink); }
-  button.ghost { background: none; color: var(--ink-2); font-weight: 400; padding: 4px; }
-  button.ghost:hover { color: var(--accent); }
+  .actions { padding: 12px var(--pad); display: grid; gap: 7px; border-top: 1px solid var(--line); background: var(--paper); }
+  .actions button { min-height: 37px; border-color: #c8bdab; }
+  #saveSize { background: #fffdf8; }
+  .downloads button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  #dlPly { background: #ad3914; color: white; border-color: transparent; }
+  #dlPly:hover { background: var(--accent-2); }
 
   #stage { flex: 1; position: relative; min-width: 0; }
   #gl, #view { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -176,6 +182,55 @@
   }
   #detail .dhead button:hover { color: var(--accent); }
   #detail svg { width: 100%; display: block; }
+  @media (max-height: 760px) {
+    #panel section { padding-block: 12px; }
+    .rows { gap: 6px; padding-bottom: 12px; }
+    .param input { height: 32px; }
+    #panel h2 { margin-bottom: 8px; }
+    #openLaser, summary { padding-block: 11px; }
+    #openLaser { margin-top: 12px; }
+  }
+  @media (min-width: 761px) and (max-height: 710px) {
+    #panel section { padding-block: 8px; }
+    .presets { margin-bottom: 7px; }
+    .presets svg { height: 31px; }
+    .presets button { padding: 3px 0 6px; }
+    #openLaser, summary { padding-block: 8px; }
+    #openLaser { margin-top: 8px; }
+    .rows { gap: 5px; padding-bottom: 8px; }
+    .actions { padding-block: 8px; }
+    .param input { height: 30px; }
+  }
+  @media (max-width: 1350px) {
+    #viewbar input[type=range] { width: 115px; }
+    #viewbar { gap: 18px; }
+  }
+  @media (max-width: 1250px) {
+    #viewbar .hint, header .sub { display: none; }
+    #viewbar { justify-content: center; }
+  }
+  @media (max-width: 1000px) {
+    header { padding: 8px 14px; gap: 6px 14px; flex-wrap: wrap; }
+    header .dims { margin-left: 0; white-space: normal; }
+    #viewbar input[type=range] { width: 90px; }
+  }
+  @media (max-width: 760px) {
+    body { display: block; height: auto; overflow: auto; }
+    header { justify-content: center; text-align: center; }
+    header h1 { font-size: 14px; }
+    header .dims { font-size: 11px; text-wrap: balance; }
+    header .dims b { white-space: nowrap; }
+    main { flex-direction: column; }
+    #stage { order: -1; flex: none; height: clamp(210px, 33dvh, 330px); border-bottom: 1px solid var(--line); }
+    #viewbar { gap: 12px; padding: 8px; }
+    #viewbar .ctl { gap: 4px; }
+    #viewbar input[type=range] { width: 19vw; }
+    #detail { max-width: 90%; max-height: 92%; overflow: auto; }
+    #panel { width: min(100%, 520px); margin: auto; border: none; --pad: 14px; }
+    #settings { flex: auto; overflow: visible; }
+    #warnings { max-height: none; }
+    .param input { font-size: 16px; height: 38px; }
+  }
 </style>
 </head>
 <body>
@@ -186,45 +241,86 @@
   <span class="dims" id="headDims"></span>
 </header>
 <main>
-  <nav id="panel">
-    <div class="group">
-      <h2>Внутренние размеры</h2>
-      <div class="param" title="полость по дну, X"><label>Ширина</label><input data-p="W" type="number" step="0.1" min="30"><span class="unit">мм</span></div>
-      <div class="param" title="полость по дну, Y"><label>Высота</label><input data-p="H" type="number" step="0.1" min="30"><span class="unit">мм</span></div>
-      <div class="param" title="от дна до низа крышки"><label>Глубина</label><input data-p="D" type="number" step="0.1" min="10"><span class="unit">мм</span></div>
+  <aside id="panel" aria-label="Параметры коробки">
+    <div id="settings">
+      <div id="box">
+        <section>
+          <h2>Внутренние размеры <small id="sizeState">мм</small></h2>
+          <div class="presets" role="group" aria-label="Стандартные размеры">
+            <button data-size="std-99">
+              <svg aria-hidden="true" viewBox="0 0 64 44">
+                <path fill="#bb9b69" d="M12 22l21 9v10l-21-9z"/><path fill="#e2c99f" d="M33 31l19-8v10l-19 8z"/>
+                <path fill="#d5b98a" d="M12 22l19-8 21 9-19 8z"/><path fill="#abc1bb" d="M17 22l14-6 16 7-14 6z"/>
+              </svg>Квадратная
+            </button>
+            <button data-size="std-99-deep">
+              <svg aria-hidden="true" viewBox="0 0 64 44">
+                <path fill="#bb9b69" d="M12 16l21 9v16l-21-9z"/><path fill="#e2c99f" d="M33 25l19-8v16l-19 8z"/>
+                <path fill="#d5b98a" d="M12 16l19-8 21 9-19 8z"/><path fill="#abc1bb" d="M17 16l14-6 16 7-14 6z"/>
+              </svg>Глубокая
+            </button>
+            <button data-size="std-79">
+              <svg aria-hidden="true" viewBox="0 0 64 44">
+                <path fill="#bb9b69" d="M11 25l14 6v10l-14-6z"/><path fill="#e2c99f" d="M25 31l28-12v10L25 41z"/>
+                <path fill="#d5b98a" d="M11 25l28-12 14 6-28 12z"/><path fill="#abc1bb" d="M16 25l23-10 9 4-23 10z"/>
+              </svg>Длинная
+            </button>
+          </div>
+          <div class="fields">
+            <label class="param" title="полость по дну, X">Ширина<input data-p="W" type="number" step="0.1" min="30"></label>
+            <label class="param" title="полость по дну, Y">Высота<input data-p="H" type="number" step="0.1" min="30"></label>
+            <label class="param" title="от дна до низа крышки">Глубина<input data-p="D" type="number" step="0.1" min="10"></label>
+          </div>
+          <div class="feedback"><span id="sizeChange" role="status"></span><button id="undo" hidden>Отменить</button></div>
+        </section>
+        <details>
+          <summary>Окно и крышка <small class="flag" id="lidState"></small></summary>
+          <div class="rows">
+            <label class="param" title="высота щели, в которой ездит крышка">Канал крышки<input data-p="gap" type="number" step="0.05" min="0.5"><span class="unit">мм</span></label>
+            <label class="param" title="от внутреннего края">Рамка окна<input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></label>
+            <label class="param" title="от переднего края крышки">Отступ TORN<input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></label>
+          </div>
+        </details>
+        <section class="materials">
+          <h2>Толщина материалов <small>на всю партию · мм</small></h2>
+          <div class="fields">
+            <label class="param">Фанера<input data-p="t" type="number" step="0.1" min="1"></label>
+            <label class="param">Оргстекло<input data-p="acr" type="number" step="0.1" min="0.5"></label>
+          </div>
+          <button id="openLaser" aria-controls="laser">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>
+            Лазер и посадка <small class="flag" id="freeState"></small>
+          </button>
+        </section>
+      </div>
+      <section id="laser" hidden>
+        <button id="back">← К коробке</button>
+        <h2>Лазер и посадка</h2>
+        <p>Для всех размеров коробок. Рез компенсируется по всему контуру. Натяг меняет только посадку шипов в пазах.</p>
+        <div class="rows">
+          <label class="param" title="ширина реза лазера; весь контур деталей +½ наружу">Рез фанеры<input data-p="kerf" type="number" step="0.01"><span class="unit">мм</span></label>
+          <label class="param" title="ширина реза в оргстекле; контур крышки +½ наружу">Рез оргстекла<input data-p="kerfAcr" type="number" step="0.01"><span class="unit">мм</span></label>
+          <label class="param" title="плотность шип/паз сверх реза, суммарно">Натяг фанеры<input data-p="fit" type="number" step="0.01"><span class="unit">мм</span></label>
+        </div>
+        <label class="free" title="рез и натяг без пределов — для проверок"><input type="checkbox" id="freeMode" autocomplete="off">Свободный ввод до перезагрузки</label>
+      </section>
     </div>
-    <div class="group">
-      <h2>Материал</h2>
-      <div class="param"><label>Фанера</label><input data-p="t" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
-      <div class="param"><label>Оргстекло</label><input data-p="acr" type="number" step="0.1" min="0.5"><span class="unit">мм</span></div>
-      <div class="param" title="крышка ездит в нём"><label>Щель / канал</label><input data-p="gap" type="number" step="0.05" min="0.5"><span class="unit">мм</span></div>
-    </div>
-    <div class="group">
-      <h2>Рез и окно</h2>
-      <div class="param" title="ширина реза лазера; весь контур деталей +½ наружу"><label>Рез фанеры</label><input data-p="kerf" type="number" step="0.01"><span class="unit">мм</span></div>
-      <div class="param" title="ширина реза в оргстекле; контур крышки +½ наружу"><label>Рез оргстекла</label><input data-p="kerfAcr" type="number" step="0.01"><span class="unit">мм</span></div>
-      <div class="param" title="плотность шип/паз сверх реза, суммарно"><label>Натяг фанеры</label><input data-p="fit" type="number" step="0.01"><span class="unit">мм</span></div>
-      <label class="free" title="рез и натяг без пределов — для проверок"><input type="checkbox" id="freeMode">Свободный ввод</label>
-      <div class="param" title="от внутреннего края"><label>Рамка окна</label><input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></div>
-      <div class="param" title="от переднего края крышки"><label>Надпись TORN</label><input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></div>
-    </div>
-    <div id="warnings"></div>
+    <div id="warnings" role="status"></div>
     <div class="actions">
-      <button class="primary" id="dlPly">Скачать SVG — фанера</button>
-      <button class="secondary" id="dlAcr">Скачать SVG — оргстекло</button>
-      <button class="secondary" id="saveSize" title="размер появится в списке на странице «Раскладка»">Сохранить размер для раскладки</button>
-      <button class="ghost" id="reset">Сбросить к эталону 99.4 × 99.4 × 44.2</button>
-      <button class="ghost" id="resetDeep">Сбросить к эталону 99.4 × 99.4 × 54.2</button>
-      <button class="ghost" id="resetTall">Сбросить к эталону 79.4 × 174.4 × 44.2</button>
+      <button id="saveSize" title="размер появится в списке на странице «Раскладка»">Сохранить размер для раскладки</button>
+      <div class="downloads">
+        <button id="dlPly" title="Скачать SVG — фанера"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path id="downloadIcon" fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Фанера SVG</button>
+        <button id="dlAcr" title="Скачать SVG — оргстекло"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#downloadIcon"/></svg>Оргстекло SVG</button>
+      </div>
     </div>
-  </nav>
+  </aside>
   <div id="stage">
     <canvas id="gl"></canvas>
     <svg id="view"></svg>
     <div id="noGl">3D-превью недоступно: браузер не дал WebGL. Параметры и скачивание SVG работают.</div>
     <div id="viewbar">
-      <div class="ctl"><label>Разнести</label><input type="range" id="explode" min="0" max="45" step="0.5" value="0"></div>
-      <div class="ctl"><label>Крышка</label><input type="range" id="slide" min="0" max="1" step="0.01" value="0"></div>
+      <div class="ctl"><label for="explode">Разнести</label><input type="range" id="explode" min="0" max="45" step="0.5" value="0"></div>
+      <div class="ctl"><label for="slide">Крышка</label><input type="range" id="slide" min="0" max="1" step="0.01" value="0"></div>
       <span class="hint">вращение — мышью, масштаб — колесом, чертёж детали — кликом по ней</span>
     </div>
     <div id="detail">
@@ -246,13 +342,12 @@ const LS_KEY = "korobki-params-v1";
 const store = {
   get() { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } },
   set(v) { try { localStorage.setItem(LS_KEY, v); } catch (e) {} },
-  del() { try { localStorage.removeItem(LS_KEY); } catch (e) {} },
 };
 const storedParams = JSON.parse(store.get() || "{}");
 delete storedParams.lip;
 if (storedParams.ov != null && storedParams.kerf == null) storedParams.kerf = storedParams.ov / 2;
 delete storedParams.ov;
-let params = Object.assign({}, BG.DEFAULTS, storedParams);
+const params = Object.assign({}, BG.DEFAULTS, storedParams);
 let cam = { theta: -0.62, phi: 0.42, dist: 0 };
 let explode = 0, slide = 0;
 let focusParam = null, hoverParam = null, selectedPiece = null;
@@ -589,7 +684,9 @@ function updateDerived(m) {
   const lettersBack = p.tornOff + 17.15;
   if (p.H + p.t + p.lip - lettersBack < p.frame)
     warn.push("Надпись TORN сдвинута за дальний край окна.");
-  document.getElementById("warnings").innerHTML = warn.map((w) => `<div class="warn">${w}</div>`).join("");
+  const warnings = document.getElementById("warnings");
+  const html = warn.map((w) => `<div class="warn">${w}</div>`).join("");
+  if (warnings.innerHTML !== html) warnings.innerHTML = html;
 }
 
 const HAIR = 0.0762;
@@ -648,12 +745,14 @@ function exportSVG(which) {
 
 // Kerf and fit stay inside BG.LIMITS unless "free input" is ticked. Free input is never
 // remembered: every page load starts limited, and values saved in free mode are clamped.
+const inputs = Object.fromEntries(Array.from(document.querySelectorAll("#panel input[data-p]"), input => [input.dataset.p, input]));
 const freeBox = document.getElementById("freeMode");
 function applyLimits() {
   const free = freeBox.checked;
+  document.getElementById("freeState").textContent = free ? "Без ограничений" : "";
   let changed = false;
   for (const [k, l] of Object.entries(BG.LIMITS)) {
-    const inp = document.querySelector(`#panel input[data-p="${k}"]`);
+    const inp = inputs[k];
     if (free) { inp.removeAttribute("min"); inp.removeAttribute("max"); inp.title = inp.closest(".param").title; continue; }
     inp.min = l.min; inp.max = l.max;
     inp.title = `${inp.closest(".param").title}; от ${fmt(l.min)} до ${fmt(l.max)} мм`;
@@ -668,7 +767,56 @@ function applyLimits() {
 freeBox.addEventListener("change", () => { if (applyLimits()) render(); });
 applyLimits();
 
-for (const input of document.querySelectorAll("#panel input[data-p]")) {
+const dimensions = ["W", "H", "D"];
+const presets = Array.from(document.querySelectorAll("[data-size]"), button => {
+  const size = BoxSizes.get(button.dataset.size);
+  button.title = `${BoxSizes.label(size)} мм`;
+  button.addEventListener("click", () => setDimensions(size));
+  return { button, size };
+});
+const undo = document.getElementById("undo");
+let previousSize = null;
+
+function updatePanel() {
+  let standard = false;
+  for (const { button, size } of presets) {
+    const active = dimensions.every(k => params[k] === size[k]);
+    button.setAttribute("aria-pressed", active);
+    if (active) standard = true;
+  }
+  document.getElementById("sizeState").textContent = standard ? "мм" : "Свой размер · мм";
+  const changed = dimensions.filter(k => previousSize && previousSize[k] !== params[k]);
+  for (const k of dimensions) inputs[k].classList.toggle("changed", changed.includes(k));
+  let message = "";
+  if (changed.length === 1) {
+    const k = changed[0];
+    message = `${inputs[k].labels[0].textContent}: ${fmt(previousSize[k], 2)} → ${fmt(params[k], 2)} мм`;
+  } else if (changed.length) {
+    message = `Было: ${BoxSizes.label(previousSize)}`;
+  }
+  document.getElementById("sizeChange").textContent = message;
+  undo.hidden = !previousSize;
+  const customLid = ["gap", "frame", "tornOff"].some(k => params[k] !== BG.DEFAULTS[k]);
+  document.getElementById("lidState").textContent = customLid ? "Изменено" : "";
+}
+
+// A standard size is a shortcut for the three dimensions, not a full saved box.
+function setDimensions(size, restoring = false) {
+  if (!size || dimensions.every(k => size[k] === params[k])) return;
+  previousSize = restoring ? null : Object.fromEntries(dimensions.map(k => [k, params[k]]));
+  for (const k of dimensions) {
+    params[k] = size[k];
+    inputs[k].value = params[k];
+  }
+  store.set(JSON.stringify(params));
+  cam.dist = 0;
+  updatePanel();
+  render();
+}
+undo.addEventListener("click", () => setDimensions(previousSize, true));
+updatePanel();
+
+for (const input of Object.values(inputs)) {
   input.value = params[input.dataset.p];
   input.addEventListener("input", () => {
     const raw = parseFloat(input.value);
@@ -676,31 +824,32 @@ for (const input of document.querySelectorAll("#panel input[data-p]")) {
     const v = freeBox.checked ? raw : BG.clampParam(input.dataset.p, raw);
     input.classList.toggle("clamped", v !== raw);
     params[input.dataset.p] = v;
+    if (dimensions.includes(input.dataset.p)) previousSize = null;
     store.set(JSON.stringify(params));
+    updatePanel();
     render();
   });
-  input.addEventListener("change", () => {
-    // show the value actually used once the owner leaves the field
-    if (input.classList.contains("clamped")) { input.value = params[input.dataset.p]; input.classList.remove("clamped"); }
-  });
   input.addEventListener("focus", () => { focusParam = input.dataset.p; render(); });
-  input.addEventListener("blur", () => { focusParam = null; render(); });
-}
-for (const row of document.querySelectorAll("#panel .param")) {
-  const inp = row.querySelector("input[data-p]");
-  if (!inp) continue;
-  row.addEventListener("mouseenter", () => { hoverParam = inp.dataset.p; render(); });
+  input.addEventListener("blur", () => {
+    input.value = params[input.dataset.p];
+    input.classList.remove("clamped");
+    focusParam = null;
+    render();
+  });
+  const row = input.closest(".param");
+  row.addEventListener("mouseenter", () => { hoverParam = input.dataset.p; render(); });
   row.addEventListener("mouseleave", () => { hoverParam = null; render(); });
 }
-function applyReset(preset) {
-  params = Object.assign({}, BG.DEFAULTS, preset);
-  if (preset) store.set(JSON.stringify(params)); else store.del();
-  for (const input of document.querySelectorAll("#panel input[data-p]")) input.value = params[input.dataset.p];
+function showLaser(open) {
+  document.getElementById("box").hidden = open;
+  document.getElementById("laser").hidden = !open;
+  document.getElementById("settings").scrollTop = 0;
+  document.getElementById(open ? "back" : "openLaser").focus({ preventScroll: true });
+  hoverParam = null;
   render();
 }
-document.getElementById("reset").addEventListener("click", () => applyReset(null));
-document.getElementById("resetDeep").addEventListener("click", () => applyReset({ W: 99.4, H: 99.4, D: 54.2 }));
-document.getElementById("resetTall").addEventListener("click", () => applyReset({ W: 79.4, H: 174.4, D: 44.2 }));
+document.getElementById("openLaser").addEventListener("click", () => showLaser(true));
+document.getElementById("back").addEventListener("click", () => showLaser(false));
 document.getElementById("explode").addEventListener("input", (e) => { explode = +e.target.value; render(); });
 document.getElementById("slide").addEventListener("input", (e) => { slide = +e.target.value; render(); });
 document.getElementById("dlPly").addEventListener("click", () => exportSVG("ply"));
