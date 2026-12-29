@@ -71,24 +71,35 @@
     return `${num(s.W)}×${num(s.H)}`;
   }
 
-  // Both pages persisted the entire previous default batch even on a size-only edit.
-  // Upgrade only that exact combination. A later explicit choice of it must stick.
+  // Both pages save material settings even on a size-only edit. Upgrade only the
+  // defaults of the version that wrote them, never a later explicit selection.
+  const previousBatches = [
+    { version: 2, t: 3.17, kerf: 0.15, fit: 0.12 },
+    { version: 1, t: 3.4, kerf: 0.15, fit: 0.05 },
+  ];
+  const settingsKey = (page, version = 3) => `korobki-${page}-v${version}`;
+
   function loadSettings(page) {
     try {
-      const saved = localStorage.getItem(`korobki-${page}-v2`);
+      const saved = localStorage.getItem(settingsKey(page));
       if (saved) return JSON.parse(saved);
-      const old = JSON.parse(localStorage.getItem(`korobki-${page}-v1`));
-      const ply = page === "layout" ? old?.sheet : old;
-      if (ply?.t === 3.4 && ply.kerf === 0.15 && ply.fit === 0.05) {
-        ply.t = BG.DEFAULTS.t;
-        ply.fit = BG.DEFAULTS.fit;
+      for (const batch of previousBatches) {
+        const raw = localStorage.getItem(settingsKey(page, batch.version));
+        if (!raw) continue;
+        const old = JSON.parse(raw);
+        const ply = page === "layout" ? old?.sheet : old;
+        if (ply?.t === batch.t && ply.kerf === batch.kerf && ply.fit === batch.fit) {
+          const { t, kerf, fit } = BG.DEFAULTS;
+          Object.assign(ply, { t, kerf, fit });
+        }
+        return old;
       }
-      return old;
+      return null;
     } catch (e) { return null; }
   }
 
   function saveSettings(page, state) {
-    try { localStorage.setItem(`korobki-${page}-v2`, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+    try { localStorage.setItem(settingsKey(page), JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
   }
 
   return { FIELDS, list, get, add, remove, label, shortLabel, same, loadSettings, saveSettings };

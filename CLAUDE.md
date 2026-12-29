@@ -74,9 +74,9 @@
 | t | 3.17 | толщина фанеры (сверка с эталоном — на 3.0) |
 | acr | 2.0 | толщина оргстекла (в эталоне 2.1) |
 | gap | 2.4 | щель/канал крышки (в эталоне 2.2, не 2.3!) |
-| kerf | 0.15 | толщина реза лазера в фанере (полная ширина; кромка после реза отступает на kerf/2). Припуск kerf/2 получает **весь контур каждой фанерной детали** (наружный — наружу, окно — внутрь), см. «Припуск на рез». В эталоне 0.2 и только на ширине шипов/пазов. До 2026-07 назывался `ov` = 2·kerf; движок и страница принимают старый `ov` для совместимости |
+| kerf | 0.21 | толщина реза лазера в фанере (полная ширина; кромка после реза отступает на kerf/2). Припуск kerf/2 получает **весь контур каждой фанерной детали** (наружный — наружу, окно — внутрь), см. «Припуск на рез». В эталоне 0.2 и только на ширине шипов/пазов. До 2026-07 назывался `ov` = 2·kerf; движок и страница принимают старый `ov` для совместимости |
 | kerfAcr | 0.15 | толщина реза в оргстекле: контур крышки уходит наружу на kerfAcr/2. В раскладке это поле «Рез» листа оргстекла |
-| fit | 0.12 | натяг: суммарная плотность посадки шип/паз ПОСЛЕ реза (при честном kerf). Добавлен 2026-07: раньше посадки при точном kerf выходили ноль-в-ноль и люфтили |
+| fit | 0.01 | натяг: суммарная плотность посадки шип/паз ПОСЛЕ реза (при честном kerf). Добавлен 2026-07: раньше посадки при точном kerf выходили ноль-в-ноль и люфтили |
 | frame | 4.2 | рамка окна от внутреннего края |
 | lip | 0 | выступ крышки за переднюю стенку; из UI убран 2026-07 (в эталоне 0.6, ETALON в verify.js держит своё значение), в движке параметр жив |
 | tornOff | 6.5 | отступ полосы с надписью TORN от переднего края крышки |
@@ -87,12 +87,13 @@
 каждая загрузка страницы начинается с пределами, сохранённые вне пределов значения обрезаются. Движок
 сам не обрезает (тесты гоняют любые значения).
 
-Trial plywood batch: thickness 3.17 mm is the midpoint of 3.14–3.20 mm. With the gauge drawn
-at kerf 0.15 mm, fit 0.10 slid in freely and 0.15 felt slightly too tight, so the trial uses
-0.12. Keep this fit paired with that kerf: the bar and square tests disagreed, so 0.15 is
-not a measured beam width. Recheck on a complete box before cutting a batch. `sizes.js` reads
-legacy settings for both pages, replacing only the former default plywood combination
-(3.4 / 0.15 / 0.05); subsequent saves use v2. The saved size list stays on v1.
+Trial plywood batch: thickness 3.17 mm is the midpoint of 3.14–3.20 mm. The measured
+keys and slots imply a kerf of about 0.21 mm. A 0.01 mm fit puts the drawn tab–slot
+difference at 0.43 mm, between the easy and tight gauge pairs (0.40 and 0.45 mm).
+Bar and square tests disagreed, so check a complete box before cutting a batch.
+`sizes.js` upgrades only the exact previous plywood defaults for each settings version
+(v1: 3.4 / 0.15 / 0.05; v2: 3.17 / 0.15 / 0.12). Both pages save settings to v3.
+The saved size list stays on v1.
 
 ## Модель (реверс-инжиниринг эталона, сравнение раскладок 3.0/3.4)
 
