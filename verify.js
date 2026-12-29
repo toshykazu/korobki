@@ -198,5 +198,19 @@ for (const pn of nominal.pieces) {
   }
 }
 
+// Check the physical channel between the front wall and frame after cutting,
+// independently of the SVG kerf allowances and the sheet's part spacing.
+for (const size of require("./sizes.js").list().filter(s => s.builtin)) {
+  const m = BG.model({ ...size, kerf: 0, kerfAcr: 0, acr: 2.2 });
+  const piece = id => m.pieces.find(pc => pc.id === id);
+  const channel = piece("sideL").w - m.p.t - piece("front").w;
+  const close = (a, b) => Math.abs(a - b) < 1e-9;
+  const ok = close(channel, 2.6) && close(channel - m.p.acr, 0.4) &&
+    close(piece("ins1").h, size.D) && close(piece("front").w, size.D + m.p.t) &&
+    close(piece("acrylic").w, size.W - 0.6) && close(piece("acrylic").h, size.H + m.p.t);
+  if (!ok) fail++;
+  console.log(`${ok ? "OK  " : "FAIL"} ${size.id}: lid channel ${channel.toFixed(2)} mm`);
+}
+
 console.log(fail ? `\n${fail} FAIL` : "\nВсё сходится с эталоном.");
 process.exit(fail ? 1 : 0);

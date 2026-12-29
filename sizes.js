@@ -8,7 +8,13 @@
 })(typeof self !== "undefined" ? self : this, function (BG) {
   "use strict";
 
-  const KEY = "korobki-sizes-v1";
+  const KEY = "korobki-sizes-v2";
+
+  // Replace the old channel default only on legacy reads. A new manual 2.4 must persist.
+  function upgradeChannel(box) {
+    if (box?.gap === 2.4) box.gap = BG.DEFAULTS.gap;
+    return box;
+  }
   const FIELDS = ["W", "H", "D", "frame", "gap", "tornOff", "acr"];
   const BUILTIN = [
     { id: "std-99", W: 99.4, H: 99.4, D: 44.2, builtin: true },
@@ -19,7 +25,11 @@
   let memory = null; // fallback when localStorage is unavailable (node, privacy mode)
   function read() {
     try {
-      if (typeof localStorage !== "undefined") return JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (typeof localStorage !== "undefined") {
+        const current = localStorage.getItem(KEY);
+        if (current) return JSON.parse(current);
+        return JSON.parse(localStorage.getItem("korobki-sizes-v1") || "[]").map(upgradeChannel);
+      }
     } catch (e) { /* fall through */ }
     return memory || [];
   }
@@ -77,12 +87,17 @@
     { version: 2, t: 3.17, kerf: 0.15, fit: 0.12 },
     { version: 1, t: 3.4, kerf: 0.15, fit: 0.05 },
   ];
-  const settingsKey = (page, version = 3) => `korobki-${page}-v${version}`;
+  // Layout's sheet.gap is spacing between parts, not the lid channel.
+  const settingsKey = (page, version = page === "params" ? 4 : 3) => `korobki-${page}-v${version}`;
 
   function loadSettings(page) {
     try {
       const saved = localStorage.getItem(settingsKey(page));
       if (saved) return JSON.parse(saved);
+      if (page === "params") {
+        const v3 = localStorage.getItem(settingsKey(page, 3));
+        if (v3) return upgradeChannel(JSON.parse(v3));
+      }
       for (const batch of previousBatches) {
         const raw = localStorage.getItem(settingsKey(page, batch.version));
         if (!raw) continue;
@@ -92,7 +107,7 @@
           const { t, kerf, fit } = BG.DEFAULTS;
           Object.assign(ply, { t, kerf, fit });
         }
-        return old;
+        return page === "params" ? upgradeChannel(old) : old;
       }
       return null;
     } catch (e) { return null; }

@@ -54,7 +54,7 @@
   Спецификация и решения — `docs/layout-spec.md`.
 - `nesting.js` — движок раскладки (UMD): упаковка по габаритным прямоугольникам (MaxRects),
   «макс.», окна, сетки крышек с общим резом, `toSVG`. Проверки: `node test-nesting.js`.
-- `sizes.js` — список размеров коробок в localStorage (`korobki-sizes-v1`), общий для
+- `sizes.js` — список размеров коробок в localStorage (`korobki-sizes-v2`), общий для
   конфигуратора (кнопка «Сохранить размер для раскладки») и раскладки; эталоны встроены (99,4×99,4×44,2, 99,4×99,4×64,2, 79,4×174,4×44,2).
 - `verify.js` — повершинная сверка движка с эталоном: `node verify.js`.
 - **Правило: когда правки закончены и `node verify.js`, `node test-nesting.js` и `node test-render.js` зелёные — закоммитить
@@ -73,7 +73,7 @@
 | D | 44.2 | глубина полости под крышкой: от дна до низа крышки (верх вкладок и передней стенки); полная полость Dfull = D + gap |
 | t | 3.17 | толщина фанеры (сверка с эталоном — на 3.0) |
 | acr | 2.0 | толщина оргстекла (в эталоне 2.1) |
-| gap | 2.4 | щель/канал крышки (в эталоне 2.2, не 2.3!) |
+| gap | 2.6 | щель/канал крышки (в эталоне 2.2, не 2.3!) |
 | kerf | 0.21 | толщина реза лазера в фанере (полная ширина; кромка после реза отступает на kerf/2). Припуск kerf/2 получает **весь контур каждой фанерной детали** (наружный — наружу, окно — внутрь), см. «Припуск на рез». В эталоне 0.2 и только на ширине шипов/пазов. До 2026-07 назывался `ov` = 2·kerf; движок и страница принимают старый `ov` для совместимости |
 | kerfAcr | 0.15 | толщина реза в оргстекле: контур крышки уходит наружу на kerfAcr/2. В раскладке это поле «Рез» листа оргстекла |
 | fit | 0.01 | натяг: суммарная плотность посадки шип/паз ПОСЛЕ реза (при честном kerf). Добавлен 2026-07: раньше посадки при точном kerf выходили ноль-в-ноль и люфтили |
@@ -92,8 +92,11 @@ keys and slots imply a kerf of about 0.21 mm. A 0.01 mm fit puts the drawn tab�
 difference at 0.43 mm, between the easy and tight gauge pairs (0.40 and 0.45 mm).
 Bar and square tests disagreed, so check a complete box before cutting a batch.
 `sizes.js` upgrades only the exact previous plywood defaults for each settings version
-(v1: 3.4 / 0.15 / 0.05; v2: 3.17 / 0.15 / 0.12). Both pages save settings to v3.
-The saved size list stays on v1.
+(v1: 3.4 / 0.15 / 0.05; v2: 3.17 / 0.15 / 0.12).
+
+The 2.6 mm lid channel allows 0.4 mm above a 2.2 mm laser-cut acrylic edge. Configurator
+settings (v4) and saved sizes (v2) upgrade the previous 2.4 mm channel on legacy reads.
+Layout settings stay on v3: sheet.gap is part spacing, not the channel height.
 
 ## Модель (реверс-инжиниринг эталона, сравнение раскладок 3.0/3.4)
 
