@@ -754,52 +754,58 @@ freeBox.addEventListener("change", () => { if (applyLimits()) render(); });
 applyLimits();
 
 const dimensions = ["W", "H", "D"];
+// Every value the panel edits; a standard size resets all of them to the defaults.
+const panelKeys = Object.keys(inputs);
 const presets = Array.from(document.querySelectorAll("[data-size]"), button => {
-  const size = BoxSizes.get(button.dataset.size);
-  button.title = `${BoxSizes.label(size)} мм`;
-  button.addEventListener("click", () => setDimensions(size));
+  const size = Object.assign({}, BG.DEFAULTS, ...dimensions.map(k => ({ [k]: BoxSizes.get(button.dataset.size)[k] })));
+  button.title = `${BoxSizes.label(size)} мм; остальные значения — по умолчанию`;
+  button.addEventListener("click", () => applyValues(size));
   return { button, size };
 });
 const undo = document.getElementById("undo");
-let previousSize = null;
+let previous = null;
 
 function updatePanel() {
   let standard = false;
   for (const { button, size } of presets) {
-    const active = dimensions.every(k => params[k] === size[k]);
-    button.setAttribute("aria-pressed", active);
-    if (active) standard = true;
+    const sameSize = dimensions.every(k => params[k] === size[k]);
+    button.setAttribute("aria-pressed", sameSize && panelKeys.every(k => params[k] === size[k]));
+    if (sameSize) standard = true;
   }
   document.getElementById("sizeState").textContent = standard ? "мм" : "Свой размер · мм";
-  const changed = dimensions.filter(k => previousSize && previousSize[k] !== params[k]);
-  for (const k of dimensions) inputs[k].classList.toggle("changed", changed.includes(k));
+  const changed = panelKeys.filter(k => previous && previous[k] !== params[k]);
+  for (const k of panelKeys) inputs[k].classList.toggle("changed", changed.includes(k));
   let message = "";
   if (changed.length === 1) {
     const k = changed[0];
-    message = `${inputs[k].labels[0].textContent}: ${fmt(previousSize[k], 2)} → ${fmt(params[k], 2)} мм`;
+    message = `${inputs[k].labels[0].textContent}: ${fmt(previous[k], 2)} → ${fmt(params[k], 2)} мм`;
   } else if (changed.length) {
-    message = `Было: ${BoxSizes.label(previousSize)}`;
+    message = changed.some(k => !dimensions.includes(k))
+      ? `Сброшено значений: ${changed.length}`
+      : `Было: ${BoxSizes.label(previous)}`;
   }
   document.getElementById("sizeChange").textContent = message;
-  undo.hidden = !previousSize;
+  undo.hidden = !previous;
   const customLid = ["gap", "frame", "tornOff"].some(k => params[k] !== BG.DEFAULTS[k]);
   document.getElementById("lidState").textContent = customLid ? "Изменено" : "";
 }
 
-// A standard size is a shortcut for the three dimensions, not a full saved box.
-function setDimensions(size, restoring = false) {
-  if (!size || dimensions.every(k => size[k] === params[k])) return;
-  previousSize = restoring ? null : Object.fromEntries(dimensions.map(k => [k, params[k]]));
-  for (const k of dimensions) {
-    params[k] = size[k];
+// A standard size sets its dimensions and resets every other panel value to the default;
+// "undo" brings back all values as they were before the click.
+function applyValues(values, restoring = false) {
+  if (!values || panelKeys.every(k => values[k] === params[k])) return;
+  previous = restoring ? null : Object.fromEntries(panelKeys.map(k => [k, params[k]]));
+  for (const k of panelKeys) {
+    params[k] = values[k];
     inputs[k].value = params[k];
+    inputs[k].classList.remove("clamped");
   }
   BoxSizes.saveSettings("params", params);
   cam.dist = 0;
   updatePanel();
   render();
 }
-undo.addEventListener("click", () => setDimensions(previousSize, true));
+undo.addEventListener("click", () => applyValues(previous, true));
 updatePanel();
 
 for (const input of Object.values(inputs)) {
@@ -810,7 +816,7 @@ for (const input of Object.values(inputs)) {
     const v = freeBox.checked ? raw : BG.clampParam(input.dataset.p, raw);
     input.classList.toggle("clamped", v !== raw);
     params[input.dataset.p] = v;
-    if (dimensions.includes(input.dataset.p)) previousSize = null;
+    previous = null;
     BoxSizes.saveSettings("params", params);
     updatePanel();
     render();
