@@ -122,7 +122,9 @@
 
   .actions { padding: 12px var(--pad); display: grid; gap: 7px; border-top: 1px solid var(--line); background: var(--paper); }
   .actions button { min-height: 37px; border-color: #c8bdab; }
-  #saveSize { background: #fffdf8; }
+  #resetMaterials { background: #fffdf8; }
+  #resetMaterials:disabled { color: var(--ink-2); opacity: 0.6; cursor: default; }
+  #resetMaterials:disabled:hover { border-color: #c8bdab; }
   .downloads button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
   #dlPly { background: #ad3914; color: white; border-color: transparent; }
   #dlPly:hover { background: var(--accent-2); }
@@ -300,7 +302,7 @@
     </div>
     <div id="warnings" role="status"></div>
     <div class="actions">
-      <button id="saveSize" title="размер появится в списке на странице «Раскладка»">Сохранить размер для раскладки</button>
+      <button id="resetMaterials" title="толщины, рез и натяг — к значениям по умолчанию">Сбросить материалы и лазер</button>
       <div class="downloads">
         <button id="dlPly" title="Скачать SVG — фанера"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path id="downloadIcon" fill="none" stroke="currentColor" stroke-width="1.7" d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Фанера SVG</button>
         <button id="dlAcr" title="Скачать SVG — оргстекло"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#downloadIcon"/></svg>Оргстекло SVG</button>
@@ -754,16 +756,20 @@ freeBox.addEventListener("change", () => { if (applyLimits()) render(); });
 applyLimits();
 
 const dimensions = ["W", "H", "D"];
-// Every value the panel edits; a standard size resets all of them to the defaults.
-const panelKeys = Object.keys(inputs);
+// A standard size owns the box values: its dimensions plus the window and lid, which it resets
+// to the defaults. Materials and laser are batch settings with a reset button of their own.
+const panelKeys = ["W", "H", "D", "gap", "frame", "tornOff"];
+const materialKeys = ["t", "kerf", "fit", "acr", "kerfAcr"];
 const presets = Array.from(document.querySelectorAll("[data-size]"), button => {
   const size = Object.assign({}, BG.DEFAULTS, ...dimensions.map(k => ({ [k]: BoxSizes.get(button.dataset.size)[k] })));
-  button.title = `${BoxSizes.label(size)} мм; остальные значения — по умолчанию`;
+  button.title = `${BoxSizes.label(size)} мм; окно и крышка — по умолчанию`;
   button.addEventListener("click", () => applyValues(size));
   return { button, size };
 });
 const undo = document.getElementById("undo");
 let previous = null;
+const resetMaterials = document.getElementById("resetMaterials");
+let previousMaterials = null;
 
 function updatePanel() {
   let standard = false;
@@ -788,23 +794,38 @@ function updatePanel() {
   undo.hidden = !previous;
   const customLid = ["gap", "frame", "tornOff"].some(k => params[k] !== BG.DEFAULTS[k]);
   document.getElementById("lidState").textContent = customLid ? "Изменено" : "";
+  resetMaterials.textContent = previousMaterials ? "Отменить сброс материалов" : "Сбросить материалы и лазер";
+  resetMaterials.disabled = !previousMaterials && materialKeys.every(k => params[k] === BG.DEFAULTS[k]);
+  for (const k of materialKeys) inputs[k].classList.toggle("changed", !!previousMaterials && previousMaterials[k] !== params[k]);
 }
 
 // A standard size sets its dimensions and resets every other panel value to the default;
 // "undo" brings back all values as they were before the click.
-function applyValues(values, restoring = false) {
-  if (!values || panelKeys.every(k => values[k] === params[k])) return;
-  previous = restoring ? null : Object.fromEntries(panelKeys.map(k => [k, params[k]]));
-  for (const k of panelKeys) {
+function setValues(keys, values) {
+  for (const k of keys) {
     params[k] = values[k];
     inputs[k].value = params[k];
     inputs[k].classList.remove("clamped");
   }
   BoxSizes.saveSettings("params", params);
+}
+function applyValues(values, restoring = false) {
+  if (!values || panelKeys.every(k => values[k] === params[k])) return;
+  previous = restoring ? null : Object.fromEntries(panelKeys.map(k => [k, params[k]]));
+  previousMaterials = null;
+  setValues(panelKeys, values);
   cam.dist = 0;
   updatePanel();
   render();
 }
+resetMaterials.addEventListener("click", () => {
+  const restore = previousMaterials;
+  previousMaterials = restore ? null : Object.fromEntries(materialKeys.map(k => [k, params[k]]));
+  previous = null;
+  setValues(materialKeys, restore || BG.DEFAULTS);
+  updatePanel();
+  render();
+});
 undo.addEventListener("click", () => applyValues(previous, true));
 updatePanel();
 
@@ -816,7 +837,7 @@ for (const input of Object.values(inputs)) {
     const v = freeBox.checked ? raw : BG.clampParam(input.dataset.p, raw);
     input.classList.toggle("clamped", v !== raw);
     params[input.dataset.p] = v;
-    previous = null;
+    previous = previousMaterials = null;
     BoxSizes.saveSettings("params", params);
     updatePanel();
     render();
@@ -836,13 +857,6 @@ document.getElementById("explode").addEventListener("input", (e) => { explode = 
 document.getElementById("slide").addEventListener("input", (e) => { slide = +e.target.value; render(); });
 document.getElementById("dlPly").addEventListener("click", () => exportSVG("ply"));
 document.getElementById("dlAcr").addEventListener("click", () => exportSVG("acr"));
-document.getElementById("saveSize").addEventListener("click", (e) => {
-  const size = {};
-  for (const f of BoxSizes.FIELDS) size[f] = params[f];
-  BoxSizes.add(size);
-  e.target.textContent = `Сохранено: ${BoxSizes.label(size)} ✓`;
-  setTimeout(() => { e.target.textContent = "Сохранить размер для раскладки"; }, 2000);
-});
 
 const view = document.getElementById("view");
 let drag = null;

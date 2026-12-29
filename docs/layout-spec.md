@@ -17,8 +17,8 @@ was decided and why. Code: `nesting.js` (engine and SVG export), `sizes.js` (box
 - **Box size** = W, H, D, window frame, lid gap, TORN offset, acrylic thickness. Sizes live in a
   list in the browser (`localStorage`, key `korobki-sizes-v3`), shared with the configurator:
   the three built-in sizes use a 2.4 mm lid channel. Sizes saved in v2 with the temporary
-  2.6 mm channel return to 2.4 mm. The configurator has "save size for layout", and a card
-  on the layout page can add a size from W/H/D with the other fields at their defaults.
+  2.6 mm channel return to 2.4 mm. A card on the layout page can add a size from W/H/D with
+  the other fields at their defaults.
 - **Card** = one box size. Plywood card: a "whole boxes" counter plus individual piece counters
   (bottom, top, side left, side right, back, front, insert). Individual pieces add to whole
   boxes. A whole box is all eight plywood pieces (both sides, two inserts). Acrylic card: lids.
