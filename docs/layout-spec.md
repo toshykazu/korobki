@@ -11,11 +11,9 @@ was decided and why. Code: `nesting.js` (engine and SVG export), `sizes.js` (box
   what the owner wants cut from it. Nothing is tracked between sheets.
 - **Sheet** = material (plywood or acrylic), a rectangle W × H typed every time (no list of
   recent sizes, no keep-out zones), thickness, kerf, fit. Every plywood piece on the sheet is
-  computed with the sheet's thickness, kerf and fit. The grain label on the sheet preview
-  ("волокна ⟷ ⟲") is clickable: it turns the sheet grain a quarter (along width ↔ along
-  height) and leaves W and H as typed — a one-click shortcut for the grain switch, shown only
-  on plywood with a set grain. Turning the whole sheet (swapping W and H with the grain) was tried and dropped:
-  it never changed how many pieces fit.
+  computed with the sheet's thickness, kerf and fit.
+  No separate rotate button: turning the whole sheet (swapping W and H with the grain) never
+  changed how many pieces fit, and turning only the grain is what the sheet grain switch does.
 - **Box size** = W, H, D, window frame, lid gap, TORN offset, acrylic thickness. Sizes live in a
   list in the browser (`localStorage`, key `korobki-sizes-v3`), shared with the configurator:
   the three built-in sizes use a 2.4 mm lid channel. Sizes saved in v2 with the temporary
