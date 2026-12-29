@@ -39,6 +39,9 @@
   .check.free small { display: block; font-size: 10.5px; }
   .unit { color: var(--ink-2); font-size: 11px; width: 20px; }
   .x { color: var(--ink-2); }
+  .rot { font-size: 19px; line-height: 1; width: 26px; height: 24px; padding: 0; color: var(--ink-2); background: none;
+    border: 1px solid var(--ink-2); border-radius: 4px; cursor: pointer; }
+  .rot:hover { color: var(--accent); border-color: var(--accent); }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fffdf8; }
   .seg button { font: 12.5px -apple-system, "Segoe UI", sans-serif; padding: 4px 10px; color: var(--ink-2); background: none;
     border: none; border-left: 1px solid var(--line); white-space: nowrap; cursor: pointer; }
@@ -272,7 +275,7 @@ function renderPanel() {
   const s = state.sheet, acr = state.material === "acr";
   let h = `<div class="group"><h2>Лист</h2>
     <div class="row">${segment("material", [["ply", "Фанера"], ["acr", "Оргстекло"]], state.material, "wide")}</div>
-    <div class="row"><label>Размер куска</label>${field("W", s.W, "1")}<span class="x">×</span>${field("H", s.H, "1")}<span class="unit">мм</span></div>`;
+    <div class="row"><label>Размер куска</label>${field("W", s.W, "1")}<span class="x">×</span>${field("H", s.H, "1")}<span class="unit">мм</span><button class="rot" data-act="sheet-rotate" title="Повернуть лист: поменять ширину и высоту местами${acr ? "" : ", волокна повернутся вместе с листом"}">⟲</button></div>`;
   if (acr) {
     h += `<div class="row"><label>Толщина оргстекла</label>${field("acr", s.acr)}<span class="unit">мм</span></div>
       <div class="row"><label>Фанера коробок <small>длина крышки = H + толщина фанеры</small></label>${field("t", s.t, "0.01")}<span class="unit">мм</span></div>
@@ -314,6 +317,12 @@ panel.addEventListener("click", (ev) => {
   let rebuild = true;
   if (act === "material") state.material = b.dataset.v;
   else if (act === "grain") state.sheet.grain = b.dataset.v;
+  else if (act === "sheet-rotate") {
+    // Turn the sheet a quarter: sides swap and the grain turns with the wood.
+    const s = state.sheet;
+    [s.W, s.H] = [s.H, s.W];
+    if (s.grain !== "none") s.grain = s.grain === "x" ? "y" : "x";
+  }
   else if (act.startsWith("grule:")) state.grain[act.slice(6)] = b.dataset.v;
   else if (act === "card-add") {
     const list = cards(), last = list[list.length - 1];

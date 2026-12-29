@@ -11,7 +11,11 @@ was decided and why. Code: `nesting.js` (engine and SVG export), `sizes.js` (box
   what the owner wants cut from it. Nothing is tracked between sheets.
 - **Sheet** = material (plywood or acrylic), a rectangle W × H typed every time (no list of
   recent sizes, no keep-out zones), thickness, kerf, fit. Every plywood piece on the sheet is
-  computed with the sheet's thickness, kerf and fit.
+  computed with the sheet's thickness, kerf and fit. A rotate button next to the size turns
+  the sheet a quarter: W and H swap and a set grain direction turns with it (width ↔ height),
+  so the layout and the exported SVG come out in the sheet's other position on the bed. It
+  does not change how many pieces fit — the packer already tries both turns of every piece the
+  grain allows (checked on 600×400 up to 1000×600 with every built-in size).
 - **Box size** = W, H, D, window frame, lid gap, TORN offset, acrylic thickness. Sizes live in a
   list in the browser (`localStorage`, key `korobki-sizes-v3`), shared with the configurator:
   the three built-in sizes use a 2.4 mm lid channel. Sizes saved in v2 with the temporary
