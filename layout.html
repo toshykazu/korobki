@@ -192,6 +192,8 @@ function clampSheet() {
     if (isFinite(+state.sheet[k])) state.sheet[k] = BoxGeometry.clampParam(k, +state.sheet[k]);
 }
 let state = loadState();
+// The sheet grain is always set: the former "doesn't matter" option is gone, saved ones read as along width.
+if (state.sheet.grain !== "y") state.sheet.grain = "x";
 clampSheet();
 const save = () => SZ.saveSettings("layout", state);
 
@@ -285,7 +287,7 @@ function renderPanel() {
       <div class="row"><label>Рез / натяг <small>контур деталей +½ реза наружу</small></label>${field("kerf", s.kerf, "0.01")}<span class="x">/</span>${field("fit", s.fit, "0.01")}<span class="unit">мм</span></div>
       ${freeCheck()}
       <div class="row"><label>Волокна листа</label></div>
-      <div class="row">${segment("grain", [["x", "⟷ по ширине"], ["y", "↕ по высоте"], ["none", "неважно"]], s.grain, "wide")}</div>
+      <div class="row">${segment("grain", [["x", "⟷ по ширине"], ["y", "↕ по высоте"]], s.grain, "wide")}</div>
       <div class="row"><label>Зазор / поле <small>между деталями / от края</small></label>${field("gap", s.gap, "0.5")}<span class="x">/</span>${field("edge", s.edge, "1")}<span class="unit">мм</span></div>
       <label class="check"><input type="checkbox" data-field="nest" ${s.nest ? "checked" : ""}>Класть детали в окна верха</label>`;
   }
@@ -293,7 +295,7 @@ function renderPanel() {
   if (!acr) {
     h += `<div class="group"><h2>Волокна деталей</h2><table class="grain-t">` +
       NS.GRAIN_GROUPS.map((g) => `<tr><td>${g.name}</td><td>${segment("grule:" + g.id, g.options.map((o) => [o.id, o.label]).concat([["free", "неважно"]]), state.grain[g.id])}</td></tr>`).join("") +
-      `</table>${s.grain === "none" ? `<div class="note">у листа волокна «неважно» — правила деталей не действуют</div>` : ""}</div>`;
+      `</table></div>`;
   }
   h += `<div id="warnings"></div>`;
   document.getElementById("panel").innerHTML = h;
@@ -507,7 +509,7 @@ function renderSheet() {
   const font = `font-family="SF Mono, Menlo, monospace" fill="#6b6156" font-size="${fs}"`;
   s += `<text x="${W / 2}" y="${-pad * 0.35}" text-anchor="middle" ${font}>${fmt(S.W)} мм</text>
         <text x="${-pad * 0.35}" y="${H / 2}" text-anchor="middle" ${font} transform="rotate(-90 ${-pad * 0.35} ${H / 2})">${fmt(S.H)} мм</text>`;
-  if (!acr && S.grain !== "none") {
+  if (!acr) {
     // Grain label with the arrow drawn as lines: the font glyphs render too small.
     const y0 = -pad * 0.35 - fs * 0.32, u = fs * 0.5, ac = W - u * 1.5;
     const arrow = S.grain === "x"

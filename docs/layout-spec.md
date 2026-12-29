@@ -42,8 +42,11 @@ was decided and why. Code: `nesting.js` (engine and SVG export), `sizes.js` (box
 
 ## Grain
 
-- Sheet grain: along the sheet width, along its height, or "doesn't matter" (asked every time —
-  how an offcut lies in the plotter is not known in advance).
+- Sheet grain: along the sheet width or along its height (asked every time — how an offcut lies
+  in the plotter is not known in advance). A "doesn't matter" option existed and was removed
+  (December 2026): plywood always has a grain, and pieces that may lie either way are set per
+  group below. Saved "doesn't matter" reads as along the width. The engine still accepts
+  `grain: "none"` (tests use it).
 - Per piece group, editable on the page. Defaults: **sides horizontal and bottom front-to-back**
   (along box H); front/back, top and inserts free. An experiment showed the default rules cost no
   boxes on any tested sheet, while also fixing front/back costs at most one box on mid-size sheets.
