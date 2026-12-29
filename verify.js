@@ -205,7 +205,7 @@ for (const size of require("./sizes.js").list().filter(s => s.builtin)) {
   const piece = id => m.pieces.find(pc => pc.id === id);
   const channel = piece("sideL").w - m.p.t - piece("front").w;
   const close = (a, b) => Math.abs(a - b) < 1e-9;
-  const ok = close(channel, 2.6) && close(channel - m.p.acr, 0.4) &&
+  const ok = close(channel, 2.4) && close(channel - m.p.acr, 0.2) &&
     close(piece("ins1").h, size.D) && close(piece("front").w, size.D + m.p.t) &&
     close(piece("acrylic").w, size.W - 0.6) && close(piece("acrylic").h, size.H + m.p.t);
   if (!ok) fail++;

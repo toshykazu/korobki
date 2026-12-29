@@ -8,11 +8,11 @@
 })(typeof self !== "undefined" ? self : this, function (BG) {
   "use strict";
 
-  const KEY = "korobki-sizes-v2";
+  const KEY = "korobki-sizes-v3";
 
-  // Replace the old channel default only on legacy reads. A new manual 2.4 must persist.
-  function upgradeChannel(box) {
-    if (box?.gap === 2.4) box.gap = BG.DEFAULTS.gap;
+  // Only sizes v2 and params v4 used the temporary 2.6 mm default.
+  function restoreChannel(box) {
+    if (box?.gap === 2.6) box.gap = BG.DEFAULTS.gap;
     return box;
   }
   const FIELDS = ["W", "H", "D", "frame", "gap", "tornOff", "acr"];
@@ -28,7 +28,9 @@
       if (typeof localStorage !== "undefined") {
         const current = localStorage.getItem(KEY);
         if (current) return JSON.parse(current);
-        return JSON.parse(localStorage.getItem("korobki-sizes-v1") || "[]").map(upgradeChannel);
+        const v2 = localStorage.getItem("korobki-sizes-v2");
+        if (v2) return JSON.parse(v2).map(restoreChannel);
+        return JSON.parse(localStorage.getItem("korobki-sizes-v1") || "[]");
       }
     } catch (e) { /* fall through */ }
     return memory || [];
@@ -88,15 +90,17 @@
     { version: 1, t: 3.4, kerf: 0.15, fit: 0.05 },
   ];
   // Layout's sheet.gap is spacing between parts, not the lid channel.
-  const settingsKey = (page, version = page === "params" ? 4 : 3) => `korobki-${page}-v${version}`;
+  const settingsKey = (page, version = page === "params" ? 5 : 3) => `korobki-${page}-v${version}`;
 
   function loadSettings(page) {
     try {
       const saved = localStorage.getItem(settingsKey(page));
       if (saved) return JSON.parse(saved);
       if (page === "params") {
+        const v4 = localStorage.getItem(settingsKey(page, 4));
+        if (v4) return restoreChannel(JSON.parse(v4));
         const v3 = localStorage.getItem(settingsKey(page, 3));
-        if (v3) return upgradeChannel(JSON.parse(v3));
+        if (v3) return JSON.parse(v3);
       }
       for (const batch of previousBatches) {
         const raw = localStorage.getItem(settingsKey(page, batch.version));
@@ -107,7 +111,7 @@
           const { t, kerf, fit } = BG.DEFAULTS;
           Object.assign(ply, { t, kerf, fit });
         }
-        return page === "params" ? upgradeChannel(old) : old;
+        return old;
       }
       return null;
     } catch (e) { return null; }
