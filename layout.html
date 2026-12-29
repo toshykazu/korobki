@@ -146,7 +146,6 @@
 <script>
 "use strict";
 const NS = Nesting, SZ = BoxSizes;
-const LS_KEY = "korobki-layout-v1";
 const COLORS = ["#2f6db3", "#c8451b", "#3d7a44", "#8a4fb0", "#b8860b", "#0f8a8a"];
 const SHORT = { bottom: "дно", top: "верх", sideL: "бок Л", sideR: "бок П", back: "задняя", front: "передняя", ins: "вкладка" };
 const KIND_NAME = Object.fromEntries(NS.PIECE_KINDS.map((k) => [k.kind, k.name]));
@@ -154,9 +153,6 @@ KIND_NAME.lids = "Крышки";
 
 // ------------------------------------------------------------------ state
 
-function configuratorParams() {
-  try { return JSON.parse(localStorage.getItem("korobki-params-v1") || "{}"); } catch (e) { return {}; }
-}
 function newPlyCard(sizeId, max) {
   return { sizeId, boxes: { n: max ? 0 : 1, max: !!max }, pieces: Object.fromEntries(NS.PIECE_KINDS.map((k) => [k.kind, { n: 0, max: false }])), open: false };
 }
@@ -164,7 +160,7 @@ function newAcrCard(sizeId, max) {
   return { sizeId, lids: { n: max ? 0 : 1, max: !!max } };
 }
 function defaultState() {
-  const cp = configuratorParams();
+  const cp = SZ.loadSettings("params") || {};
   const t = cp.t || BoxGeometry.DEFAULTS.t, kerf = cp.kerf != null ? cp.kerf : BoxGeometry.DEFAULTS.kerf, fit = cp.fit != null ? cp.fit : BoxGeometry.DEFAULTS.fit;
   const kerfAcr = cp.kerfAcr != null ? cp.kerfAcr : BoxGeometry.DEFAULTS.kerfAcr;
   return {
@@ -177,7 +173,7 @@ function defaultState() {
 function loadState() {
   const d = defaultState();
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    const s = SZ.loadSettings("layout");
     if (!s) return d;
     return {
       material: s.material === "acr" ? "acr" : "ply",
@@ -197,7 +193,7 @@ function clampSheet() {
 }
 let state = loadState();
 clampSheet();
-const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
+const save = () => SZ.saveSettings("layout", state);
 
 const cards = () => state.cards[state.material];
 function sizeOf(card) {
@@ -279,13 +275,13 @@ function renderPanel() {
     <div class="row"><label>Размер куска</label>${field("W", s.W, "1")}<span class="x">×</span>${field("H", s.H, "1")}<span class="unit">мм</span></div>`;
   if (acr) {
     h += `<div class="row"><label>Толщина оргстекла</label>${field("acr", s.acr)}<span class="unit">мм</span></div>
-      <div class="row"><label>Фанера коробок <small>длина крышки = H + толщина фанеры</small></label>${field("t", s.t)}<span class="unit">мм</span></div>
+      <div class="row"><label>Фанера коробок <small>длина крышки = H + толщина фанеры</small></label>${field("t", s.t, "0.01")}<span class="unit">мм</span></div>
       <div class="row"><label>Рез <small>в оргстекле; контур крышки +½ наружу</small></label>${field("kerfAcr", s.kerfAcr, "0.01")}<span class="unit">мм</span></div>
       ${freeCheck()}
       <div class="row"><label>Зазор / поле <small>между блоками / от края</small></label>${field("gap", s.gap, "0.5")}<span class="x">/</span>${field("edge", s.edge, "1")}<span class="unit">мм</span></div>
       <label class="check"><input type="checkbox" data-field="commonLine" ${s.commonLine ? "checked" : ""}>Общий рез: крышки сеткой вплотную</label>`;
   } else {
-    h += `<div class="row"><label>Толщина <small>замер штангенциркулем</small></label>${field("t", s.t)}<span class="unit">мм</span></div>
+    h += `<div class="row"><label>Толщина <small>замер штангенциркулем</small></label>${field("t", s.t, "0.01")}<span class="unit">мм</span></div>
       <div class="row"><label>Рез / натяг <small>контур деталей +½ реза наружу</small></label>${field("kerf", s.kerf, "0.01")}<span class="x">/</span>${field("fit", s.fit, "0.01")}<span class="unit">мм</span></div>
       ${freeCheck()}
       <div class="row"><label>Волокна листа</label></div>
@@ -542,7 +538,7 @@ svgEl.addEventListener("mousemove", (ev) => {
   const p = shapesCache.find((q) => q.index === +g.dataset.i);
   if (!p) return;
   const size = sizeOf(cards()[p.card]);
-  let text = `${KIND_NAME[p.kind]} ${SZ.shortLabel(size)} · ${fmt(p.w.toFixed(1))}×${fmt(p.h.toFixed(1))}`;
+  let text = `${KIND_NAME[p.kind]} ${SZ.shortLabel(size)} · ${fmt(p.w)}×${fmt(p.h)}`;
   if (p.kind === "lids") text = `Крышки ${SZ.shortLabel(size)} · блок ${p.cols}×${p.rows}`;
   if (p.inWindow) text += " · в окне верха";
   tip.textContent = text;

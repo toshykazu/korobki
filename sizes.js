@@ -71,5 +71,25 @@
     return `${num(s.W)}×${num(s.H)}`;
   }
 
-  return { FIELDS, list, get, add, remove, label, shortLabel, same };
+  // Both pages persisted the entire previous default batch even on a size-only edit.
+  // Upgrade only that exact combination. A later explicit choice of it must stick.
+  function loadSettings(page) {
+    try {
+      const saved = localStorage.getItem(`korobki-${page}-v2`);
+      if (saved) return JSON.parse(saved);
+      const old = JSON.parse(localStorage.getItem(`korobki-${page}-v1`));
+      const ply = page === "layout" ? old?.sheet : old;
+      if (ply?.t === 3.4 && ply.kerf === 0.15 && ply.fit === 0.05) {
+        ply.t = BG.DEFAULTS.t;
+        ply.fit = BG.DEFAULTS.fit;
+      }
+      return old;
+    } catch (e) { return null; }
+  }
+
+  function saveSettings(page, state) {
+    try { localStorage.setItem(`korobki-${page}-v2`, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  return { FIELDS, list, get, add, remove, label, shortLabel, same, loadSettings, saveSettings };
 });

@@ -284,7 +284,7 @@
         <section class="materials">
           <h2>Толщина материалов <small>на всю партию · мм</small></h2>
           <div class="fields">
-            <label class="param">Фанера<input data-p="t" type="number" step="0.1" min="1"></label>
+            <label class="param">Фанера<input data-p="t" type="number" step="0.01" min="1"></label>
             <label class="param">Оргстекло<input data-p="acr" type="number" step="0.1" min="0.5"></label>
           </div>
           <button id="openLaser" aria-controls="laser">
@@ -337,13 +337,7 @@
 <script>
 "use strict";
 const BG = BoxGeometry;
-const LS_KEY = "korobki-params-v1";
-
-const store = {
-  get() { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } },
-  set(v) { try { localStorage.setItem(LS_KEY, v); } catch (e) {} },
-};
-const storedParams = JSON.parse(store.get() || "{}");
+const storedParams = BoxSizes.loadSettings("params") || {};
 delete storedParams.lip;
 if (storedParams.ov != null && storedParams.kerf == null) storedParams.kerf = storedParams.ov / 2;
 delete storedParams.ov;
@@ -517,7 +511,7 @@ function drawDim(dm, project) {
   return g;
 }
 
-function fmt(v, d = 1) { return (+v.toFixed(d)).toString().replace(".", ","); }
+function fmt(v, d = 2) { return (+v.toFixed(d)).toString().replace(".", ","); }
 
 function sheetDims(pc, m) {
   const p = m.p, j = m.j, t = p.t, e = j.e, W = p.W, H = p.H, Df = j.Dfull;
@@ -761,7 +755,7 @@ function applyLimits() {
     inp.value = params[k];
     inp.classList.remove("clamped");
   }
-  if (changed) store.set(JSON.stringify(params));
+  if (changed) BoxSizes.saveSettings("params", params);
   return changed;
 }
 freeBox.addEventListener("change", () => { if (applyLimits()) render(); });
@@ -808,7 +802,7 @@ function setDimensions(size, restoring = false) {
     params[k] = size[k];
     inputs[k].value = params[k];
   }
-  store.set(JSON.stringify(params));
+  BoxSizes.saveSettings("params", params);
   cam.dist = 0;
   updatePanel();
   render();
@@ -825,7 +819,7 @@ for (const input of Object.values(inputs)) {
     input.classList.toggle("clamped", v !== raw);
     params[input.dataset.p] = v;
     if (dimensions.includes(input.dataset.p)) previousSize = null;
-    store.set(JSON.stringify(params));
+    BoxSizes.saveSettings("params", params);
     updatePanel();
     render();
   });
