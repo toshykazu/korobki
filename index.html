@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Коробки TORN — конфигуратор</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   :root {
     --paper: #f6f2ea;
@@ -93,13 +94,8 @@
   .feedback { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; color: var(--ink-2); font-size: 12px; }
   #undo { padding: 9px 0 0; color: var(--accent-2); font-size: 12px; }
   #undo:hover { text-decoration: underline; }
-  details { border-top: 1px solid var(--line); padding: 0 var(--pad); }
-  summary { display: flex; align-items: center; gap: 10px; padding: 14px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 4px; }
-  details[open] summary::after { transform: rotate(135deg); }
-  summary:hover { color: var(--accent-2); }
-  .rows { display: grid; gap: 9px; padding-bottom: 16px; }
+  #panel .lid { border-top: 1px solid var(--line); }
+  .rows { display: grid; gap: 9px; }
   #panel .materials { background: #f0ebe1; border-block: 1px solid var(--line); }
   #panel .flag { margin-left: auto; color: var(--accent-2); }
   .matgrid { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 6px 7px; align-items: center; }
@@ -188,19 +184,17 @@
   #detail svg { width: 100%; display: block; }
   @media (max-height: 760px) {
     #panel section { padding-block: 12px; }
-    .rows { gap: 6px; padding-bottom: 12px; }
+    .rows { gap: 6px; }
     .param input { height: 32px; }
     #panel h2 { margin-bottom: 8px; }
-    summary { padding-block: 11px; }
   }
   @media (min-width: 761px) and (max-height: 710px) {
     #panel section { padding-block: 8px; }
     .presets { margin-bottom: 7px; }
     .presets svg { height: 31px; }
     .presets button { padding: 3px 0 6px; }
-    summary { padding-block: 8px; }
     .free { margin-top: 6px; }
-    .rows { gap: 5px; padding-bottom: 8px; }
+    .rows { gap: 5px; }
     .actions { padding-block: 8px; }
     .param input { height: 30px; }
   }
@@ -276,14 +270,14 @@
           </div>
           <div class="feedback"><span id="sizeChange" role="status"></span><button id="undo" hidden>Отменить</button></div>
         </section>
-        <details>
-          <summary>Окно и крышка <small class="flag" id="lidState"></small></summary>
+        <section class="lid">
+          <h2>Окно и крышка <small class="flag" id="lidState"></small></h2>
           <div class="rows">
             <label class="param" title="высота щели, в которой ездит крышка">Канал крышки<input data-p="gap" type="number" step="0.05" min="0.5"><span class="unit">мм</span></label>
             <label class="param" title="от внутреннего края">Рамка окна<input data-p="frame" type="number" step="0.1" min="1"><span class="unit">мм</span></label>
             <label class="param" title="от переднего края крышки">Отступ TORN<input data-p="tornOff" type="number" step="0.5" min="0"><span class="unit">мм</span></label>
           </div>
-        </details>
+        </section>
         <section class="materials">
           <h2>Материалы и лазер <small>на всю партию · мм</small></h2>
           <div class="matgrid">
