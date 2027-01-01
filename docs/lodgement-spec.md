@@ -27,7 +27,9 @@ figure in the box, shows it sunk into the foam, and exports the laser path of it
 All are remembered per figure (`korobki-lodgement-v3` in localStorage).
 
 - **Rotation** X, Y, Z in degrees, applied in that order about the box axes. The gyroscope in
-  the corner turns the view only, never the figure or the cut.
+  the corner turns the view only, never the figure or the cut. Dragging the view works like the
+  configurator's turntable: a horizontal drag turns the box about its own vertical axis (Z), a
+  vertical drag tilts it about the screen's horizontal axis.
 - **Print size**: a scale in % of the STL and the three sizes of the figure at zero angles.
   Typing any one size sets the scale; rotation never changes these numbers, so one caliper
   measurement of the print is enough. Defaults: Nessie 91 mm long, Cesium 137 101.25 mm,

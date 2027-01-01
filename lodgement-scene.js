@@ -287,8 +287,8 @@
       camera = mode === "assembly" ? perspective : orthographic;
       const size = box ? Math.max(box.W, box.H) : 99.4;
       span = (mode === "assembly" ? 166 : 121) * size / 99.4;
-      pitch = mode === "assembly" ? 0.23 : 0;
-      yaw = mode === "assembly" ? 0.29 : 0;
+      pitch = mode === "assembly" ? -0.5 : 0;
+      yaw = mode === "assembly" ? 0.3 : 0;
       orbitBase.setFromAxisAngle(axes.X, mode === "profile" ? -Math.PI / 2 : 0);
       orient();
       layers(options); resize();
@@ -315,9 +315,11 @@
       if (pad > 0 && cushions.length) foamGroup.add(extrude(cushions, pad, padMat));
       draw();
     }
+    // Turntable like the configurator: a horizontal drag turns the assembly about its own
+    // vertical axis (the box's Z), a vertical drag tilts it about the screen's horizontal axis.
     function orient() {
-      world.rotation.set(pitch, yaw, 0, "XYZ");
-      world.quaternion.multiply(orbitBase);
+      world.quaternion.setFromAxisAngle(axes.X, pitch).multiply(orbitBase)
+        .multiply(new T.Quaternion().setFromAxisAngle(axes.Z, yaw));
       syncGyro(world.quaternion);
     }
     function spin(axis, angle) {
