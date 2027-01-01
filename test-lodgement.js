@@ -136,8 +136,9 @@ for (const fig of FIG.LIST) {
   const scale = fig.length ? fig.length / Math.max(...got.meta.size) : 1;
   const m = GEO.matrix(...fig.angles, scale);
   const e = GEO.meshExtent(mesh, m);
-  // Nessie (65, 3, 34) and Melee Cache (zero angles) keep poses the owner chose (2027-01).
-  if (fig.id !== "nessie" && fig.id !== "melee-cache") {
+  // Nessie (65, 3, 34), Melee Cache (zero angles) and Stingray (diagonal, 90, 0, 134.5, as cut
+  // in LOJEMENT_21.cdr) keep poses the owner chose (2027-01).
+  if (!["nessie", "melee-cache", "stingray"].includes(fig.id)) {
     ok(e[1] >= e[0] - 0.05, `${fig.id}: default pose lays the length along the box (${e[0].toFixed(1)} × ${e[1].toFixed(1)})`);
     ok(e[2] <= Math.min(e[0], e[1]) + 0.05, `${fig.id}: default pose puts the thinnest side down`);
   }

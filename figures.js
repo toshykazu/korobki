@@ -22,7 +22,7 @@
   "use strict";
 
   const LIST = [
-    { id: "stingray", name: "Stingray Plushie", angles: [90, 0, 0], length: 87 },
+    { id: "stingray", name: "Stingray Plushie", angles: [90, 0, 134.5], length: 87 },
     { id: "horse-head", name: "Horse Head", angles: [0, 90, 90], length: 66.9 },
     // The id (and file name) is not "xxx": ad blockers refuse to load figures/xxx.js.
     { id: "moonshine", name: "XXX", note: "Bottle of Moonshine", angles: [0, 90, 0], length: 61.1 },
