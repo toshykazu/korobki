@@ -30,6 +30,8 @@ All are remembered per figure (`korobki-lodgement-v3` in localStorage).
   the corner turns the view only, never the figure or the cut. Dragging the view works like the
   configurator's turntable: a horizontal drag turns the box about its own vertical axis (Z), a
   vertical drag tilts it about the screen's horizontal axis.
+  The assembly, top and side views share one perspective camera; they differ only in the
+  starting angle.
 - **Print size**: a scale in % of the STL and the three sizes of the figure at zero angles.
   Typing any one size sets the scale; rotation never changes these numbers, so one caliper
   measurement of the print is enough. Defaults: Nessie 91 mm long, Cesium 137 101.25 mm,

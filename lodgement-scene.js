@@ -53,7 +53,8 @@
 
   const woodMap = () => texture(true);
   function buildBox(frame, lid, box) {
-    dispose(frame); dispose(lid);
+    // The lid group lives inside the box group (hidden with it); clearing the box detaches it.
+    dispose(frame); dispose(lid); frame.add(lid);
     const map = woodMap();
     const stained = material(0x3a3c42, { map, bumpMap: map, bumpScale: 0.15, side: T.DoubleSide });
     const edge = material(0x855e42, { map, side: T.DoubleSide });
@@ -183,8 +184,8 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new T.Scene();
     const perspective = new T.PerspectiveCamera(32, 1, 1, 1400);
-    const orthographic = new T.OrthographicCamera(-80, 80, 80, -80, 1, 1400);
-    let camera = perspective, dist = 290;
+    const camera = perspective;
+    let dist = 290;
     const world = new T.Group(), root = new T.Group();
     scene.add(world); world.add(root);
     const frame = new T.Group(), lid = new T.Group();
@@ -260,12 +261,10 @@
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
       const unit = span / (2 * Math.min(w, h) * zoom);
-      perspective.position.z = orthographic.position.z = dist;
-      perspective.far = orthographic.far = dist * 4;
-      if (camera === perspective) {
-        camera.aspect = w / h;
-        camera.fov = 2 * Math.atan(h * unit / dist) / deg;
-      } else Object.assign(camera, { left: -w * unit, right: w * unit, top: h * unit, bottom: -h * unit });
+      camera.position.z = dist;
+      camera.far = dist * 4;
+      camera.aspect = w / h;
+      camera.fov = 2 * Math.atan(h * unit / dist) / deg;
       camera.updateProjectionMatrix(); renderer.setSize(w, h, false); draw();
     }
     new ResizeObserver(resize).observe(canvas);
@@ -284,9 +283,8 @@
     }
     function setView(mode) {
       view = mode; zoom = 1;
-      camera = mode === "assembly" ? perspective : orthographic;
       const size = box ? Math.max(box.W, box.H) : 99.4;
-      span = (mode === "assembly" ? 166 : 121) * size / 99.4;
+      span = 166 * size / 99.4;
       pitch = mode === "assembly" ? -0.5 : 0;
       yaw = mode === "assembly" ? 0.3 : 0;
       orbitBase.setFromAxisAngle(axes.X, mode === "profile" ? -Math.PI / 2 : 0);
