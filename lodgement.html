@@ -47,9 +47,7 @@
   .link:hover { color: var(--accent); }
   select { width: 100%; font: 13px -apple-system, "Segoe UI", sans-serif; border: 1px solid var(--line); border-radius: 3px; padding: 5px 6px;
     background: #fffdf8; color: var(--ink); }
-  .src { font-size: 12px; color: var(--ink-2); margin: 8px 0 4px; word-break: break-all; }
-  .src b { color: var(--ink); font-weight: 600; }
-  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btns { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
   .btn { font: 12.5px -apple-system, sans-serif; padding: 5px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff;
     color: var(--ink); cursor: pointer; }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -138,7 +136,6 @@
     <div class="group">
       <h2>Фигурка</h2>
       <select id="figs" aria-label="Фигурка"></select>
-      <div class="src" id="src"></div>
       <div class="btns">
         <button class="btn" id="upload">Загрузить свою STL…</button>
         <button class="btn" id="builtin" hidden>Вернуть встроенную</button>
@@ -484,10 +481,6 @@ async function loadMesh(fig) {
   return m;
 }
 function describeSource() {
-  const s = mesh.size.map((v) => num(v, 1)).join(" × ");
-  el("src").innerHTML = mesh.own
-    ? `Своя STL: <b>${mesh.own.name.replace(/</g, "&lt;")}</b>, ${mesh.own.triangles.toLocaleString("ru")} треуг., ${s} мм`
-    : `Встроенная: <b>${mesh.meta.source}</b>, ${mesh.meta.triangles.toLocaleString("ru")} треуг. (из ${mesh.meta.sourceTriangles.toLocaleString("ru")}), ${s} мм`;
   el("builtin").hidden = !mesh.own;
 }
 async function selectFigure(id) {
