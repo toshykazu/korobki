@@ -251,6 +251,9 @@ const store = (() => {
 // Per figure: pose, scale (% of the STL), pad, inset, foam thickness, box. Remembered.
 const saved = SZ.loadSettings("lodgement") || {};
 const settings = { figure: saved.figure || "nessie", figures: saved.figures || {} };
+// XXX was "xxx" until ad blockers turned out to refuse figures/xxx.js (2027-01).
+if (settings.figure === "xxx") settings.figure = "moonshine";
+if (settings.figures.xxx) { settings.figures.moonshine = settings.figures.moonshine || settings.figures.xxx; delete settings.figures.xxx; }
 const persist = () => SZ.saveSettings("lodgement", settings);
 const plyT = () => +((SZ.loadSettings("params") || {}).t || BG.DEFAULTS.t);
 

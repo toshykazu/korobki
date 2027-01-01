@@ -30,7 +30,8 @@ TARGET = 250_000
 FIGURES = {
     'stingray': TORN + 'Stingray Plushie/0176_StingrayPlushie_618_print_03.stl',
     'horse-head': DDX + 'Horse Head/0398_HorsesHead_580_print_03.stl',
-    'xxx': DDX + 'Bottle of Moonshine/M0339_BottleOfMoonshine_986_Print.stl',
+    # Not 'xxx': ad blockers refuse to load a file called xxx.js.
+    'moonshine': DDX + 'Bottle of Moonshine/M0339_BottleOfMoonshine_986_Print.stl',
     'first-aid-kit': DDX + 'First Aid Kit/M0217_FirstAidKit_pring-new.stl',
     'melee-cache': DDX + 'Melee Cache/Melee_cache.stl',
     'nessie': DDX + 'Nessie Plushie/M0183_NessiePlushie_267_print.stl',
