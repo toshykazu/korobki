@@ -215,14 +215,18 @@
     function setBox(next) {
       box = next;
       buildBox(frame, lid, box);
+      drawProfile();
+      root.position.z = -box.D / 2;
+      dist = 290 * Math.max(1, Math.max(box.W, box.H, box.D) / 110);
+      setView(view);
+    }
+    // Side-view outlines of the bottom, the foam surface and the lid plane.
+    function drawProfile() {
       dispose(profile);
       for (const z of [0, box.foam, box.D]) {
         profile.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(
           [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new T.Vector3(x * box.W / 2, y * box.H / 2, z))), wire));
       }
-      root.position.z = -box.D / 2;
-      dist = 290 * Math.max(1, Math.max(box.W, box.H, box.D) / 110);
-      setView(view);
     }
     function setFigure(mesh) {
       figurine.geometry.dispose();
@@ -292,12 +296,15 @@
       layers(options); resize();
     }
     // matrix: the 3×3 row-major rotation × scale of lodgement-geometry.js.
-    function update(m, pose, paths, pad) {
-      measured = pose; last = [m, pose, paths, pad];
+    // foam: the current foam thickness; it changes without a box change, so it comes here.
+    function update(m, pose, paths, pad, foam) {
+      measured = pose; last = [m, pose, paths, pad, foam];
+      if (foam != null && foam !== box.foam) { box.foam = foam; drawProfile(); }
       figurine.matrix.set(m[0], m[1], m[2], pose.shift[0], m[3], m[4], m[5], pose.shift[1], m[6], m[7], m[8], pose.shift[2], 0, 0, 0, 1);
       figurine.matrixWorldNeedsUpdate = true;
       dispose(foamGroup);
-      const hx = box.blank[0] / 2, hy = box.H / 2, foam = box.foam;
+      const hx = box.blank[0] / 2, hy = box.H / 2;
+      foam = box.foam;
       const block = polygon([[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]]);
       const shapes = [block], cushions = [];
       for (const loop of paths) {

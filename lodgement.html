@@ -105,7 +105,6 @@
   #bar button.primary { width: 100%; }
   #bar .hint, #bar #busy { font-size: 12px; color: var(--ink-2); }
   #bar .hint:empty, #bar #busy:empty { display: none; }
-  #bar .file { font: 12px "SF Mono", ui-monospace, Menlo, monospace; color: var(--ink-2); overflow-wrap: anywhere; }
   button.primary { font: 600 13px/1 -apple-system, sans-serif; padding: 10px 16px; border-radius: 3px; border: none; background: var(--accent); color: #fff8f2; cursor: pointer; }
   button.primary:hover { background: var(--accent-2); }
   button.primary:disabled { background: #c9bfb2; cursor: default; }
@@ -178,9 +177,8 @@
     </div>
   </nav>
   <div id="bar">
-    <button class="primary" id="save" disabled>Скачать SVG для Корела</button>
+    <button class="primary" id="save">Скачать SVG для Корела</button>
     <span id="busy"></span>
-    <span class="file" id="fileName"></span>
   </div>
   </aside>
   <div id="stage">
@@ -407,7 +405,6 @@ function changed() { persist(); refresh(); }
 function refresh() {
   controls.forEach((fn) => fn());
   if (!mesh || !box) return;
-  el("save").disabled = true;
   clearTimeout(task); cancelAnimationFrame(frame);
   const key = keyOf();
   if (last && last.key === key && last.fine) { display(last); return; }
@@ -446,17 +443,15 @@ function display({ fine, pose, m, raw }) {
   el("path").setAttribute("d", d); el("thumb").setAttribute("d", d);
   el("projection").setAttribute("d", GEO.pathData(raw, box.blank));
   el("pathSize").textContent = `Вырез: ${size} мм`;
-  if (scene) scene.update(m, pose, GEO.loops(paths), state.pad);
+  if (scene) scene.update(m, pose, GEO.loops(paths), state.pad, state.foam);
   if (fine) {
     el("busy").textContent = invalid ? "Проверьте посадку" : "";
-    el("save").disabled = invalid;
     const len = round(maxSide(mesh.size) * state.scale / 100, 1);
     const source = mesh.own ? mesh.own.name : figure.id + " (встроенная)";
     result = GEO.svg(paths, box.blank, {
       title: `${figure.name} — ложемент ${num(state.foam)} мм, коробка ${box.label}`,
       desc: `STL ${source}; масштаб ${round(state.scale, 4)}% (длинная сторона ${len} мм); углы X ${state.x}°, Y ${state.y}°, Z ${state.z}°; подложка ${state.pad} мм; смещение внутрь ${state.inset} мм.`,
     });
-    el("fileName").textContent = fileName();
   }
 }
 function fileName() {
@@ -464,7 +459,7 @@ function fileName() {
   return `lodgement-${figure.id}-${len}mm-X${state.x}-Y${state.y}-Z${state.z}-pad${state.pad}-in${state.inset}.svg`;
 }
 el("save").onclick = () => {
-  if (invalid || !result) return;
+  if (!result) return;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([result], { type: "image/svg+xml" }));
   a.download = fileName();
@@ -505,7 +500,6 @@ async function selectFigure(id) {
   renderFigures();
   el("title").textContent = fig.name + (fig.note ? ` (${fig.note})` : "");
   el("busy").textContent = "Загружаю модель…";
-  el("save").disabled = true;
   let m;
   try { m = await loadMesh(fig); }
   catch (e) { console.error(e); if (my === token) el("busy").textContent = "Не удалось загрузить модель: " + e.message; return; }
