@@ -499,7 +499,7 @@ async function selectFigure(id) {
   figure = fig; settings.figure = fig.id; persist();
   renderFigures();
   el("title").textContent = fig.name + (fig.note ? ` (${fig.note})` : "");
-  el("busy").textContent = "Загружаю модель…";
+  el("busy").textContent = "Загружаю модель…"; result = null;
   let m;
   try { m = await loadMesh(fig); }
   catch (e) { console.error(e); if (my === token) el("busy").textContent = "Не удалось загрузить модель: " + e.message; return; }
