@@ -147,7 +147,7 @@ for (const fig of FIG.LIST) {
   const box = { W: size.W, H: size.H, D: size.D, t };
   const pose = GEO.place(mesh, m, GEO.DEFAULTS.pad, box.D);
   ok(pose.clearance >= 0, `${fig.id}: under the lid`);
-  const raw = GEO.project(mesh, pose, Math.min(GEO.DEFAULTS.foam, box.D), true);
+  const raw = GEO.project(mesh, pose, Math.min(fig.foam || GEO.DEFAULTS.foam, box.D), true);
   const cut = GEO.toolpath(raw, GEO.DEFAULTS.inset);
   ok(cut.length >= 1, `${fig.id}: has a cut`);
   const sign = Math.sign(GEO.area(raw[0]));
@@ -158,6 +158,7 @@ for (const fig of FIG.LIST) {
   if (fig.id === "nessie") {
     near(Math.max(...got.meta.size) * scale, 91, 1e-9, "Nessie prints 91 mm long");
     ok(size.id === "std-99-deep", "Nessie goes to the deep box");
+    ok(fig.foam === 22, "Nessie sits in 22 mm foam");
   }
   if (fig.id === "cesium-137") ok(size.id === "std-79", "Cesium 137 (101 mm) needs the long box");
   // The SVG: 1:1, the blank outline and one path.
