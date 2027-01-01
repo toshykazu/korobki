@@ -18,7 +18,7 @@
   const FIELDS = ["W", "H", "D", "frame", "gap", "tornOff", "acr"];
   const BUILTIN = [
     { id: "std-99", W: 99.4, H: 99.4, D: 44.2, builtin: true },
-    { id: "std-99-deep", W: 99.4, H: 99.4, D: 64.2, builtin: true },
+    { id: "std-99-deep", W: 99.4, H: 99.4, D: 56.2, builtin: true },
     { id: "std-79", W: 79.4, H: 174.4, D: 44.2, builtin: true },
   ];
 

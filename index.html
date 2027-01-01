@@ -252,8 +252,8 @@
             </button>
             <button data-size="std-99-deep">
               <svg aria-hidden="true" viewBox="0 0 64 44">
-                <path fill="#bb9b69" d="M12 16l21 9v16l-21-9z"/><path fill="#e2c99f" d="M33 25l19-8v16l-19 8z"/>
-                <path fill="#d5b98a" d="M12 16l19-8 21 9-19 8z"/><path fill="#abc1bb" d="M17 16l14-6 16 7-14 6z"/>
+                <path fill="#bb9b69" d="M12 19l21 9v13l-21-9z"/><path fill="#e2c99f" d="M33 28l19-8v13l-19 8z"/>
+                <path fill="#d5b98a" d="M12 19l19-8 21 9-19 8z"/><path fill="#abc1bb" d="M17 19l14-6 16 7-14 6z"/>
               </svg>Глубокая
             </button>
             <button data-size="std-79">
@@ -330,6 +330,8 @@ const storedParams = BoxSizes.loadSettings("params") || {};
 delete storedParams.lip;
 if (storedParams.ov != null && storedParams.kerf == null) storedParams.kerf = storedParams.ov / 2;
 delete storedParams.ov;
+// The deep box lost 8 mm of depth (2027-01): a saved old deep size follows it.
+if (storedParams.W === 99.4 && storedParams.H === 99.4 && storedParams.D === 64.2) storedParams.D = 56.2;
 const params = Object.assign({}, BG.DEFAULTS, storedParams);
 let cam = { theta: -0.62, phi: 0.42, dist: 0 };
 let explode = 0, slide = 0;
