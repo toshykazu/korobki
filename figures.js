@@ -7,7 +7,8 @@
 //
 // Defaults per figure:
 //   angles — the pose at "reset": its thinnest side down, its length along the box (Y);
-//            Nessie keeps the zero pose of her first lodgement tool.
+//            Nessie keeps the zero pose of her first lodgement tool; Melee Cache starts at
+//            zero angles too (owner, 2027-01).
 //   length — the printed size of the longest side of the STL, mm. Prints are scaled before
 //            printing, so the STL size is not the real one. Known measurements: Nessie 91,
 //            Cesium-137 101.25, Stingray 87 (owner). Horse head, moonshine bottle, knife,
@@ -25,7 +26,7 @@
     // The id (and file name) is not "xxx": ad blockers refuse to load figures/xxx.js.
     { id: "moonshine", name: "XXX", note: "Bottle of Moonshine", angles: [0, 90, 0], length: 61.1 },
     { id: "first-aid-kit", name: "First Aid Kit", angles: [0, 90, 90] },
-    { id: "melee-cache", name: "Melee Cache", angles: [90, 0, 90] },
+    { id: "melee-cache", name: "Melee Cache", angles: [0, 0, 0] },
     { id: "nessie", name: "Nessie", angles: [0, 0, 0], length: 91 },
     { id: "ak47", name: "AK-47", angles: [0, 90, 90], length: 140 },
     { id: "armalite", name: "ArmaLite", angles: [0, 90, 90], length: 138 },
