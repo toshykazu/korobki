@@ -408,7 +408,6 @@ function refresh() {
   clearTimeout(task); cancelAnimationFrame(frame);
   const key = keyOf();
   if (last && last.key === key && last.fine) { display(last); return; }
-  el("busy").textContent = "Считаю…";
   frame = requestAnimationFrame(() => {
     if (!last || last.key !== key) last = calculate(key, false);
     display(last);
