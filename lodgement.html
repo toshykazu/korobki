@@ -253,7 +253,10 @@ const store = (() => {
 // ------------------------------------------------------------------ settings
 // Per figure: pose, scale (% of the STL), pad, inset, foam thickness, box. Remembered.
 const saved = SZ.loadSettings("lodgement") || {};
-const settings = { figure: saved.figure || "nessie", figures: saved.figures || {} };
+const settings = { v: 2, figure: saved.figure || "nessie", figures: saved.figures || {} };
+// v2 (2027-01): the foam default went from 30 to 22 mm, the sheet in use. Every figure saves its
+// defaults when first shown, so a remembered 30 is the old default, not a choice.
+if (!(saved.v >= 2)) for (const f of Object.values(settings.figures)) if (f.foam === 30) f.foam = GEO.DEFAULTS.foam;
 // XXX was "xxx" until ad blockers turned out to refuse figures/xxx.js (2027-01).
 if (settings.figure === "xxx") settings.figure = "moonshine";
 if (settings.figures.xxx) { settings.figures.moonshine = settings.figures.moonshine || settings.figures.xxx; delete settings.figures.xxx; }

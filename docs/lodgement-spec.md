@@ -42,7 +42,7 @@ All are remembered per figure (`korobki-lodgement-v3` in localStorage).
   figure fits at its default pose, so long figures get 79.4 × 174.4. The box is drawn from
   `BoxGeometry.placements()` at nominal size (the plywood thickness of the configurator,
   no kerf).
-- **Foam**: thickness (30 mm), pad (2 mm, the slice cut off the plug and laid back under the
+- **Foam**: thickness (22 mm, the sheet in use), pad (2 mm, the slice cut off the plug and laid back under the
   figure) and inset (0.75 mm: the path moves inward on every side; the laser burns a wide
   groove in foam, and the old lodgements were cut 0.75–1.0 mm inside the figure).
 - **Blank**: width between the inserts less 0.46 mm × inside length plus 0.4 mm. That is the

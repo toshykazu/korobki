@@ -20,7 +20,7 @@
   "use strict";
 
   const UNITS = 1000; // Clipper works in integers: µm
-  const DEFAULTS = { foam: 30, pad: 2, inset: 0.75 };
+  const DEFAULTS = { foam: 22, pad: 2, inset: 0.75 }; // foam: the 22 mm sheet in use (owner, 2027-01)
   const LIMITS = { scale: [20, 300], angle: [-180, 180], foam: [5, 60], pad: [0, 29], inset: [0, 3] };
 
   // Foam blank for a box: the width between the inserts less 0.46 mm, the inside length plus
