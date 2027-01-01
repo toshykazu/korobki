@@ -135,9 +135,8 @@ for (const fig of FIG.LIST) {
   // Defaults: the chosen box takes the figure, the seat is a closed cut inside the blank.
   const scale = fig.length ? fig.length / Math.max(...got.meta.size) : 1;
   const m = GEO.matrix(...fig.angles, scale);
-  const e = GEO.extent(got.meta.size, m);
-  // Nessie keeps the zero pose of her first lodgement tool (2027-01), lying across the box;
-  // Melee Cache starts at zero angles too (owner, 2027-01).
+  const e = GEO.meshExtent(mesh, m);
+  // Nessie (65, 3, 34) and Melee Cache (zero angles) keep poses the owner chose (2027-01).
   if (fig.id !== "nessie" && fig.id !== "melee-cache") {
     ok(e[1] >= e[0] - 0.05, `${fig.id}: default pose lays the length along the box (${e[0].toFixed(1)} × ${e[1].toFixed(1)})`);
     ok(e[2] <= Math.min(e[0], e[1]) + 0.05, `${fig.id}: default pose puts the thinnest side down`);

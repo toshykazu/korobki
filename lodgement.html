@@ -266,12 +266,13 @@ let state = null;    // settings of the current figure
 let own = new Set(); // figures with an uploaded STL
 
 const maxSide = (size) => Math.max(...size);
-function defaultsFor(fig, size) {
+function defaultsFor(fig, mesh) {
   const [x, y, z] = fig.angles;
-  const scale = fig.length ? 100 * fig.length / maxSide(size) : 100;
+  const scale = fig.length ? 100 * fig.length / maxSide(mesh.size) : 100;
   const d = Object.assign({ x, y, z, scale: round(scale, 4) }, GEO.DEFAULTS);
-  // The smallest built-in box the figure fits in at these angles.
-  const e = GEO.extent(size, GEO.matrix(x, y, z, scale / 100));
+  // The smallest built-in box the figure fits in at these angles (measured on the mesh: the
+  // turned bounding box would reject Nessie's pose).
+  const e = GEO.meshExtent(mesh, GEO.matrix(x, y, z, scale / 100));
   const t = plyT();
   const fit = SZ.list().find((b) => GEO.fits(e, d.pad, Object.assign({ t }, b)));
   d.box = (fit || SZ.list().find((b) => b.id === "std-99-deep")).id;
@@ -504,10 +505,10 @@ async function selectFigure(id) {
   catch (e) { console.error(e); if (my === token) el("busy").textContent = "Не удалось загрузить модель: " + e.message; return; }
   if (my !== token) return;
   mesh = m; last = null;
-  if (!settings.figures[fig.id]) settings.figures[fig.id] = defaultsFor(fig, mesh.size);
-  state = Object.assign(defaultsFor(fig, mesh.size), settings.figures[fig.id]);
+  if (!settings.figures[fig.id]) settings.figures[fig.id] = defaultsFor(fig, mesh);
+  state = Object.assign(defaultsFor(fig, mesh), settings.figures[fig.id]);
   settings.figures[fig.id] = state;
-  if (!SZ.get(state.box)) state.box = defaultsFor(fig, mesh.size).box;
+  if (!SZ.get(state.box)) state.box = defaultsFor(fig, mesh).box;
   describeSource();
   renderBoxes();
   if (scene) scene.setFigure(mesh);
@@ -526,9 +527,9 @@ function boxChanged() {
 
 el("zero").onclick = () => { state.x = state.y = state.z = 0; changed(); };
 el("stlsize").onclick = () => { state.scale = 100; changed(); };
-el("defsize").onclick = () => { state.scale = defaultsFor(figure, mesh.size).scale; changed(); };
+el("defsize").onclick = () => { state.scale = defaultsFor(figure, mesh).scale; changed(); };
 el("reset").onclick = () => {
-  Object.assign(state, defaultsFor(figure, mesh.size));
+  Object.assign(state, defaultsFor(figure, mesh));
   renderBoxes(); boxChanged();
 };
 el("upload").onclick = () => el("file").click();

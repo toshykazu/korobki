@@ -47,8 +47,8 @@ All are remembered per figure (`korobki-lodgement-v3` in localStorage).
   groove in foam, and the old lodgements were cut 0.75–1.0 mm inside the figure).
 - **Blank**: width between the inserts less 0.46 mm × inside length plus 0.4 mm. That is the
   92.6 × 99.8 mm blank of the deep box in `LOJEMENT_21.cdr`.
-- The default pose puts the thinnest side down and the length along the box. Nessie keeps the
-  zero pose of her first tool; Melee Cache also starts at zero angles (owner, 2027-01).
+- The default pose puts the thinnest side down and the length along the box. Nessie starts at
+  X 65°, Y 3°, Z 34° and Melee Cache at zero angles (owner, 2027-01).
 
 ## The seat
 

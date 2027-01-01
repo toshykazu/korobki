@@ -126,6 +126,12 @@
     return { shift, w: r - l, h: t - b, height, peak, clearance: depth - height };
   }
 
+  // Exact size of the turned mesh (w across the box, h along it, height). Overwrites mesh.xyz.
+  function meshExtent(mesh, m) {
+    const p = place(mesh, m, 0, 0);
+    return [p.w, p.h, p.height];
+  }
+
   // Footprint of the part of the placed figure below the foam surface, as Clipper paths (µm).
   // fine: 50 px/mm (export), otherwise 12 px/mm (while a slider moves). Overwrites mesh.xyz.
   function project(mesh, pose, foam, fine) {
@@ -272,7 +278,8 @@
 </svg>`;
   }
 
-  // Plan size of the figure at the given angles (w across the box, h along it, height).
+  // Plan size of the figure's bounding box at the given angles (w across the box, h along it,
+  // height). Only a bound: a turned figure is often much smaller than its turned bounding box.
   function extent(size, m) {
     const e = [0, 0, 0];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) e[r] += Math.abs(m[r * 3 + c]) * size[c];
@@ -283,5 +290,5 @@
   const fits = (e, pad, box) => e[0] <= box.W - 2 * box.t && e[1] <= box.H && e[2] + pad <= box.D;
 
   return { UNITS, DEFAULTS, LIMITS, blankFor, matrix, decodeMesh, parseSTL, place, project, toolpath, loops, bounds, area,
-    inside, pathData, svg, extent, fits };
+    inside, pathData, svg, extent, meshExtent, fits };
 });
