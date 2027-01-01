@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Коробки TORN — ложементы</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root {
+    --paper: #f6f2ea; --paper-2: #efe9dd; --ink: #26221c; --ink-2: #6b6156;
+    --line: #d8d0c2; --accent: #c8451b; --accent-2: #a33612; --ok: #3d7a44; --bad: #b3261e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { font: 14px/1.45 -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper);
+    display: flex; flex-direction: column; overflow: hidden; font-variant-numeric: tabular-nums; }
+  header { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .tabs { display: flex; gap: 2px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 4px; padding: 2px; }
+  .tabs a { padding: 4px 14px; font-size: 13px; color: var(--ink-2); text-decoration: none; border-radius: 3px; }
+  .tabs a:hover { color: var(--ink); }
+  .tabs a.on { background: #fffdf8; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0001; }
+  main { flex: 1; display: flex; min-height: 0; }
+
+  #panel { width: 360px; flex: none; overflow-y: auto; padding: 4px 0 18px; border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--paper), var(--paper-2)); }
+  .group { padding: 12px 18px 6px; }
+  .group + .group { border-top: 1px dashed var(--line); margin-top: 6px; }
+  .group h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px; }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .row label { flex: none; width: 92px; font-size: 13px; }
+  .row.angle label { width: 18px; font-weight: 700; text-align: center; }
+  .row.angle:nth-child(1) label { color: #b64e3d; } .row.angle:nth-child(2) label { color: #2f7a52; } .row.angle:nth-child(3) label { color: #2f6db3; }
+  .row input[type=range] { flex: 1; min-width: 40px; accent-color: var(--accent); }
+  input.num { width: 64px; font: 13px "SF Mono", ui-monospace, Menlo, monospace; text-align: right; padding: 4px 6px;
+    border: 1px solid var(--line); border-radius: 3px; background: #fffdf8; color: var(--ink); }
+  input.num:focus { outline: none; border-color: var(--accent); }
+  input.num:invalid { border-color: var(--bad); background: #fbeae7; }
+  .unit { color: var(--ink-2); font-size: 11px; width: 20px; }
+  .dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 6px; }
+  .dims label { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 2px; }
+  .dims input.num { width: 100%; text-align: left; }
+  .note { font-size: 11px; color: var(--ink-2); margin: 2px 0 6px; }
+  .link { background: none; border: none; color: var(--ink-2); font-size: 11.5px; cursor: pointer; padding: 0;
+    text-decoration: underline dotted; letter-spacing: 0; text-transform: none; font-weight: 400; }
+  .link:hover { color: var(--accent); }
+  select { width: 100%; font: 13px -apple-system, "Segoe UI", sans-serif; border: 1px solid var(--line); border-radius: 3px; padding: 5px 6px;
+    background: #fffdf8; color: var(--ink); }
+  .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .figs button { text-align: left; font: 12.5px -apple-system, "Segoe UI", sans-serif; padding: 5px 8px; border: 1px solid var(--line);
+    border-radius: 3px; background: #fffdf8; color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .figs button:hover { border-color: var(--accent); }
+  .figs button.on { background: var(--ink); border-color: var(--ink); color: #fff8f2; }
+  .figs button .own { color: var(--accent); margin-left: 3px; }
+  .figs button.on .own { color: #ffb38f; }
+  .src { font-size: 12px; color: var(--ink-2); margin: 8px 0 4px; word-break: break-all; }
+  .src b { color: var(--ink); font-weight: 600; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { font: 12.5px -apple-system, sans-serif; padding: 5px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff;
+    color: var(--ink); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn[hidden] { display: none; }
+
+  #stage { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #top { display: flex; align-items: center; gap: 12px; padding: 9px 22px; border-bottom: 1px solid var(--line); background: #fffdf8; min-height: 50px; }
+  #top .what { font-size: 13px; } #top .what b { font-size: 14px; } #top .what small { color: var(--ink-2); margin-left: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fffdf8; margin-left: auto; }
+  .seg button { font: 12.5px -apple-system, "Segoe UI", sans-serif; padding: 5px 11px; color: var(--ink-2); background: none;
+    border: none; border-left: 1px solid var(--line); white-space: nowrap; cursor: pointer; }
+  .seg button:first-child { border-left: none; }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { background: var(--ink); color: #fff8f2; }
+  .seg button:disabled { opacity: .5; cursor: default; }
+  .stagebox { flex: 1; position: relative; min-height: 0; }
+  .stagebox canvas, #drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stagebox canvas { touch-action: none; cursor: grab; outline: none; }
+  .stagebox canvas:active { cursor: grabbing; }
+  #drawing { font: 3px -apple-system, sans-serif; fill: var(--ink-2); }
+  #drawing .guide { stroke: #9b907f; stroke-width: .2; fill: none; }
+  #drawing .cut { fill: none; stroke: var(--accent); stroke-width: .38; stroke-linejoin: round; }
+  #drawing .shadow { fill: #ece3d3; stroke: #8a7d6a; stroke-width: .22; stroke-dasharray: 1 .65; fill-rule: evenodd; }
+  .zoom { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column;
+    border: 1px solid var(--line); border-radius: 4px; background: #fffdf8; }
+  .zoom button { width: 32px; height: 32px; border: none; background: none; font-size: 17px; color: var(--ink-2); cursor: pointer; }
+  .zoom button + button { border-top: 1px solid var(--line); }
+  .zoom button:hover { color: var(--accent); }
+  .msg { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); max-width: 92%; width: max-content; text-align: center;
+    padding: 7px 12px; font-size: 12.5px; color: #7a2408; background: #f6dfd2; border-left: 3px solid var(--accent); }
+  .msg.info { color: var(--ink-2); background: #fffdf8; border-left-color: var(--line); }
+  #layers { display: flex; justify-content: center; gap: 18px; padding: 6px 14px; font-size: 13px; }
+  #layers label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  #layers input { accent-color: var(--ink); }
+  #stats { display: flex; align-items: stretch; border-top: 1px solid var(--line); background: #fffdf8; }
+  #stats > * { flex: 1; padding: 10px 22px; text-align: left; border: none; background: none; font: inherit; color: inherit; }
+  #stats > * + * { border-left: 1px solid var(--line); }
+  #stats span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  #stats strong { font: 600 18px "SF Mono", ui-monospace, Menlo, monospace; }
+  #stats em { font-style: normal; color: var(--ink-2); font-size: 12px; }
+  #stats button { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #stats button:hover span { color: var(--accent); }
+  #stats button svg { width: 44px; height: 48px; flex: none; }
+  #bar { display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-top: 1px solid var(--line); }
+  #bar .file { margin-left: auto; font: 12px "SF Mono", ui-monospace, Menlo, monospace; color: var(--ink-2); }
+  #busy { font-size: 12px; color: var(--ink-2); }
+  button.primary { font: 600 13px/1 -apple-system, sans-serif; padding: 10px 16px; border-radius: 3px; border: none; background: var(--accent); color: #fff8f2; cursor: pointer; }
+  button.primary:hover { background: var(--accent-2); }
+  button.primary:disabled { background: #c9bfb2; cursor: default; }
+
+  #gyro { position: absolute; bottom: 6px; left: 14px; width: 150px; text-align: center; user-select: none; -webkit-user-select: none;
+    touch-action: none; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  #gyro svg { width: 100%; display: block; overflow: visible; touch-action: none; }
+  #gyro .plate { fill: #fffdf8; fill-opacity: .9; stroke: var(--line); }
+  #gyro [data-axis=X] { color: #b64e3d; } #gyro [data-axis=Y] { color: #2f7a52; } #gyro [data-axis=Z] { color: #2f6db3; }
+  #gyro .track, #gyro .hit { fill: none; stroke: currentColor; stroke-width: 3; }
+  #gyro .hit { stroke: transparent; stroke-width: 17; pointer-events: stroke; }
+  #gyro .knob { fill: currentColor; stroke: var(--paper); stroke-width: 2; }
+  #gyro text { fill: #fff; text-anchor: middle; font-size: 15px; font-weight: 700; pointer-events: none; }
+  #gyro span { white-space: nowrap; display: block; line-height: 18px; }
+  #gyro .model { stroke: #26221c; stroke-linejoin: round; stroke-width: 1.35; pointer-events: none; }
+  #gyro .compass { cursor: pointer; }
+  #gyro .compass:hover circle { fill: #efe2cf; }
+  #gyro g:focus-visible { outline: none; }
+  #gyro g:is(:hover, :focus-visible, .held) .track { stroke-width: 5; }
+  #gyro.turning [data-axis]:not(.held) { opacity: .32; }
+  #measure { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--ok); }
+  #measure.overlap { color: var(--bad); }
+  #measure path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  #measure circle { fill: currentColor; stroke: var(--paper); stroke-width: 1.5; }
+  #measure text { font-size: 13px; font-weight: 650; fill: currentColor; text-anchor: middle; stroke: var(--paper); stroke-width: 5;
+    stroke-linejoin: round; paint-order: stroke; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Коробки TORN</h1>
+  <nav class="tabs"><a href="index.html">Конфигуратор</a><a href="layout.html">Раскладка</a><a class="on" href="lodgement.html">Ложементы</a></nav>
+</header>
+<main>
+  <nav id="panel">
+    <div class="group">
+      <h2>Фигурка</h2>
+      <div class="figs" id="figs"></div>
+      <div class="src" id="src"></div>
+      <div class="btns">
+        <button class="btn" id="upload">Загрузить свою STL…</button>
+        <button class="btn" id="builtin" hidden>Вернуть встроенную</button>
+        <input type="file" id="file" accept=".stl,model/stl" hidden>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Коробка</h2>
+      <select id="box"></select>
+    </div>
+    <div class="group">
+      <h2>Поворот фигурки <button class="link" id="zero">обнулить</button></h2>
+      <div id="angles"></div>
+      <p class="note">Кольца в углу вращают вид, а не фигурку.</p>
+    </div>
+    <div class="group">
+      <h2>Размер печати <span><button class="link" id="stlsize">как в STL</button> · <button class="link" id="defsize">по умолчанию</button></span></h2>
+      <div id="scaleRow"></div>
+      <div class="dims" id="dims"></div>
+      <p class="note">Введите любой один размер — остальные пересчитаются. Размеры всегда при нулевых углах, поворот на них не влияет.</p>
+    </div>
+    <div class="group">
+      <h2>Поролон</h2>
+      <div id="foamRows"></div>
+      <p class="note">Подложка приподнимает фигурку над дном (срез с вырезанной пробки, положенный обратно). Смещение уводит линию реза внутрь с каждой стороны: лазер выжигает широкую лунку, а фигурка должна сидеть плотно.</p>
+    </div>
+    <div class="group">
+      <button class="link" id="reset">Сбросить настройки этой фигурки</button>
+    </div>
+  </nav>
+  <div id="stage">
+    <div id="top">
+      <div class="what"><b id="title">—</b><small id="boxLabel"></small></div>
+      <div class="seg" id="modes">
+        <button data-mode="assembly" class="on">Сборка</button><button data-mode="top">Сверху</button><button data-mode="profile">Сбоку</button><button data-mode="plan">План реза</button>
+      </div>
+    </div>
+    <div class="stagebox">
+      <canvas id="viewport" tabindex="0" aria-label="3D: тяните, чтобы повернуть вид; колесо — масштаб"></canvas>
+      <svg id="drawing" hidden></svg>
+      <svg id="measure" aria-hidden="true"><path/><circle r="4"/><text/></svg>
+      <div id="gyro"></div>
+      <div class="zoom" id="zoom"><button id="plus" title="Крупнее">+</button><button id="home" title="Исходный вид">⌂</button><button id="minus" title="Мельче">−</button></div>
+      <div class="msg" id="warning" hidden></div>
+    </div>
+    <div id="layers">
+      <label><input type="checkbox" id="lFigure" checked>Фигурка</label>
+      <label><input type="checkbox" id="lXray">Поролон насквозь</label>
+      <label><input type="checkbox" id="lBox" checked>Коробка</label>
+      <label><input type="checkbox" id="lLid" checked>Крышка</label>
+    </div>
+    <div id="stats">
+      <div><span>Над поролоном</span><strong id="above">–</strong> <em>мм</em></div>
+      <button id="clearance" title="Показать сбоку расстояние от верхней точки до крышки"><div><span>Зазор до крышки ↗</span><strong id="gap">–</strong> <em>мм</em></div></button>
+      <button id="mini" title="План реза"><div><span>Вырез ↗</span><strong id="cutsize">–</strong> <em>мм</em></div><svg id="thumbSvg"><rect id="thumbRect" fill="#fff" stroke="#9b907f" stroke-width="2"/><path id="thumb" stroke="#c8451b" fill="#f6dfd2" stroke-width="2.6" fill-rule="evenodd"/></svg></button>
+    </div>
+    <div id="bar">
+      <button class="primary" id="save" disabled>Скачать SVG для Корела</button>
+      <span id="busy"></span>
+      <span class="file" id="fileName"></span>
+    </div>
+  </div>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/clipper.min.js"></script>
+<script src="box-geometry.js"></script>
+<script src="sizes.js"></script>
+<script src="figures.js"></script>
+<script src="lodgement-geometry.js"></script>
+<script src="lodgement-scene.js"></script>
+<script>
+"use strict";
+const BG = BoxGeometry, SZ = BoxSizes, FIG = LodgementFigures, GEO = LodgementGeometry;
+const el = (id) => document.getElementById(id);
+const num = (v, d = 2) => String(+(+v).toFixed(d)).replace(".", ",");
+const round = (n, d = 2) => +(+n).toFixed(d);
+
+// ------------------------------------------------------------------ own STL files (IndexedDB)
+// An uploaded STL is kept whole in the browser, one per figure, until "return the built-in one".
+const store = (() => {
+  let db = null;
+  const open = () => db || (db = new Promise((resolve, reject) => {
+    const rq = indexedDB.open("korobki-lodgement", 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore("stl");
+    rq.onsuccess = () => resolve(rq.result);
+    rq.onerror = () => reject(rq.error);
+  }));
+  const tx = async (mode, fn) => {
+    const d = await open();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction("stl", mode), rq = fn(t.objectStore("stl"));
+      t.oncomplete = () => resolve(rq && rq.result);
+      t.onerror = () => reject(t.error);
+    });
+  };
+  return {
+    get: (id) => tx("readonly", (s) => s.get(id)).catch(() => null),
+    put: (id, v) => tx("readwrite", (s) => s.put(v, id)),
+    del: (id) => tx("readwrite", (s) => s.delete(id)),
+    keys: () => tx("readonly", (s) => s.getAllKeys()).catch(() => []),
+  };
+})();
+
+// ------------------------------------------------------------------ settings
+// Per figure: pose, scale (% of the STL), pad, inset, foam thickness, box. Remembered.
+const saved = SZ.loadSettings("lodgement") || {};
+const settings = { figure: saved.figure || "nessie", figures: saved.figures || {} };
+const persist = () => SZ.saveSettings("lodgement", settings);
+const plyT = () => +((SZ.loadSettings("params") || {}).t || BG.DEFAULTS.t);
+
+let figure = null;   // catalogue entry
+let mesh = null;     // { positions, indices, size, own: {name} | null }
+let state = null;    // settings of the current figure
+let own = new Set(); // figures with an uploaded STL
+
+const maxSide = (size) => Math.max(...size);
+function defaultsFor(fig, size) {
+  const [x, y, z] = fig.angles;
+  const scale = fig.length ? 100 * fig.length / maxSide(size) : 100;
+  const d = Object.assign({ x, y, z, scale: round(scale, 4) }, GEO.DEFAULTS);
+  // The smallest built-in box the figure fits in at these angles.
+  const e = GEO.extent(size, GEO.matrix(x, y, z, scale / 100));
+  const t = plyT();
+  const fit = SZ.list().find((b) => GEO.fits(e, d.pad, Object.assign({ t }, b)));
+  d.box = (fit || SZ.list().find((b) => b.id === "std-99-deep")).id;
+  return d;
+}
+function currentBox() {
+  const s = SZ.get(state.box) || SZ.get("std-99-deep");
+  const t = plyT();
+  const m = BG.model(Object.assign({}, BG.DEFAULTS, s, { t, kerf: 0, kerfAcr: 0, fit: 0 }));
+  const places = BG.placements(m);
+  const box = { id: s.id, W: s.W, H: s.H, D: s.D, t, label: SZ.label(s), places, foam: state.foam };
+  box.blank = GEO.blankFor(box);
+  return box;
+}
+
+// ------------------------------------------------------------------ panel controls
+const controls = [];
+function field(parent, key, label, unit, min, max, step, opts = {}) {
+  const row = document.createElement("div");
+  row.className = opts.dim != null ? "" : "row" + (opts.angle ? " angle" : "");
+  const id = "f-" + key;
+  row.innerHTML = opts.dim != null
+    ? `<label for="${id}">${label}</label><input class="num" id="${id}" inputmode="decimal" autocomplete="off">`
+    : `<label for="${id}">${label}</label><input type="range" step="${step}"><input class="num" id="${id}" inputmode="decimal" autocomplete="off"><span class="unit">${unit}</span>`;
+  el(parent).append(row);
+  const input = row.querySelector("input.num"), slider = row.querySelector("input[type=range]");
+  const read = () => opts.dim != null ? mesh.size[opts.dim] * state.scale / 100 : state[key];
+  const write = (v) => {
+    if (opts.dim != null) state.scale = 100 * v / mesh.size[opts.dim];
+    else state[key] = v;
+    changed();
+  };
+  controls.push(() => {
+    if (!state || !mesh) return;
+    if (slider) { slider.min = min(); slider.max = max(); slider.value = read(); }
+    if (document.activeElement !== input) input.value = num(read(), 2);
+    input.setCustomValidity("");
+  });
+  if (slider) slider.oninput = () => write(+slider.value);
+  input.onfocus = () => input.select();
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") input.blur();
+    if (e.key === "Escape") { input.value = num(read()); input.blur(); }
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const v = Math.max(min(), Math.min(max(), read() + (e.key === "ArrowUp" ? 1 : -1) * step * (e.shiftKey ? 10 : 1)));
+      input.value = num(v); input.oninput();
+    }
+  };
+  input.oninput = () => {
+    const raw = input.value.trim().replace(",", "."), n = Number(raw);
+    const ok = raw !== "" && isFinite(n) && n >= min() && n <= max();
+    input.setCustomValidity(ok ? "" : `от ${num(min())} до ${num(max())}`);
+    input.title = ok ? "" : `Допустимо от ${num(min())} до ${num(max())} ${unit}`;
+    if (ok) write(n);
+  };
+  input.onblur = () => { input.setCustomValidity(""); input.title = ""; input.value = num(read()); };
+}
+const L = GEO.LIMITS, fixed = (v) => () => v;
+for (const a of ["x", "y", "z"]) field("angles", a, a.toUpperCase(), "°", fixed(L.angle[0]), fixed(L.angle[1]), 1, { angle: true });
+field("scaleRow", "scale", "Масштаб", "%", fixed(L.scale[0]), fixed(L.scale[1]), 0.1);
+["Длина · X", "Высота · Y", "Ширина · Z"].forEach((name, i) =>
+  field("dims", "d" + i, name, "мм", () => round(mesh.size[i] * L.scale[0] / 100, 1), () => round(mesh.size[i] * L.scale[1] / 100, 1), 0.1, { dim: i }));
+field("foamRows", "foam", "Толщина", "мм", fixed(L.foam[0]), () => Math.min(L.foam[1], currentBoxD()), 0.5);
+field("foamRows", "pad", "Подложка", "мм", fixed(L.pad[0]), () => Math.max(0, state.foam - 1), 0.1);
+field("foamRows", "inset", "Смещение внутрь", "мм", fixed(L.inset[0]), fixed(L.inset[1]), 0.05);
+function currentBoxD() { const s = state && SZ.get(state.box); return s ? s.D : 60; }
+
+function renderFigures() {
+  el("figs").innerHTML = FIG.LIST.map((f) =>
+    `<button data-id="${f.id}" class="${figure && f.id === figure.id ? "on" : ""}" title="${f.note ? f.name + " — " + f.note : f.name}">${f.name}${own.has(f.id) ? '<span class="own" title="своя STL">●</span>' : ""}</button>`).join("");
+  for (const b of el("figs").querySelectorAll("button")) b.onclick = () => selectFigure(b.dataset.id);
+}
+function renderBoxes() {
+  el("box").innerHTML = SZ.list().map((s) => `<option value="${s.id}">${SZ.label(s)}${s.id === "std-99-deep" ? " (глубокая)" : ""}</option>`).join("");
+  el("box").value = state.box;
+}
+el("box").onchange = () => { state.box = el("box").value; boxChanged(); };
+
+// ------------------------------------------------------------------ views
+let view = "assembly", scene = null, box = null;
+const modeButtons = [...el("modes").querySelectorAll("button")];
+function layerOpts() {
+  return { figure: el("lFigure").checked, xray: el("lXray").checked, box: el("lBox").checked, lid: el("lLid").checked };
+}
+function applyLayers() {
+  el("lLid").disabled = !el("lBox").checked || view === "profile";
+  el("lXray").disabled = el("lBox").disabled = view === "profile";
+  if (scene) scene.layers(layerOpts());
+}
+function setView(mode) {
+  if (!scene && mode !== "plan") mode = "plan";
+  view = mode;
+  const plan = mode === "plan";
+  for (const b of modeButtons) b.classList.toggle("on", b.dataset.mode === mode);
+  for (const id of ["layers", "viewport", "zoom", "gyro"]) el(id).hidden = plan;
+  el("drawing").toggleAttribute("hidden", !plan);
+  el("measure").style.display = mode === "profile" ? "" : "none";
+  if (!plan && scene) scene.setView(mode);
+  applyLayers();
+}
+for (const b of modeButtons) b.onclick = () => setView(b.dataset.mode);
+el("layers").onchange = applyLayers;
+el("mini").onclick = () => setView(view === "plan" && scene ? "assembly" : "plan");
+el("clearance").onclick = () => { el("lFigure").checked = true; setView("profile"); };
+el("plus").onclick = () => scene && scene.magnify(1.2);
+el("minus").onclick = () => scene && scene.magnify(1 / 1.2);
+el("home").onclick = () => setView(view);
+
+function drawPlanFrame() {
+  const [bw, bh] = box.blank, m = 12;
+  const d = el("drawing");
+  d.setAttribute("viewBox", `${-m - 4} ${-m} ${bw + 2 * m + 8} ${bh + 2 * m + 4}`);
+  d.innerHTML = `
+    <path class="guide" d="M0 -1V-7M${bw} -1V-7M0 -5H${bw / 2 - 9}M${bw / 2 + 9} -5H${bw}M-1 0H-7M-1 ${bh}H-7M-5 0V${bh / 2 - 10}M-5 ${bh / 2 + 10}V${bh}"/>
+    <text x="${bw / 2}" y="-4" text-anchor="middle">${num(bw)} мм</text>
+    <text x="${-bh / 2}" y="-4" transform="rotate(-90)" text-anchor="middle">${num(bh)} мм</text>
+    <rect width="${bw}" height="${bh}" fill="#fffdf8" stroke="#26221c" stroke-width=".28"/>
+    <path d="M${bw / 2} 0V${bh}M0 ${bh / 2}H${bw}" stroke="#d8d0c2" stroke-width=".15" stroke-dasharray="1.1 1"/>
+    <path class="shadow" id="projection"/><path class="cut" id="path"/>
+    <text id="pathSize" x="${bw / 2}" y="${bh + 7}" text-anchor="middle"></text>
+    <text x="${bw / 2}" y="${bh + 11}" text-anchor="middle" font-size="2.4">пунктир — след погружённой части, красная — линия реза; передняя стенка снизу</text>`;
+  el("thumbSvg").setAttribute("viewBox", `-3 -3 ${bw + 6} ${bh + 6}`);
+  el("thumbRect").setAttribute("width", bw); el("thumbRect").setAttribute("height", bh);
+}
+
+// ------------------------------------------------------------------ calculation
+let task = 0, frame = 0, last = null, result = null, invalid = true, token = 0;
+function keyOf() { return [state.x, state.y, state.z, state.scale, state.pad, state.foam, box.id, box.D].join("/"); }
+function changed() { persist(); refresh(); }
+function refresh() {
+  controls.forEach((fn) => fn());
+  if (!mesh || !box) return;
+  el("save").disabled = true;
+  clearTimeout(task); cancelAnimationFrame(frame);
+  const key = keyOf();
+  if (last && last.key === key && last.fine) { display(last); return; }
+  el("busy").textContent = "Считаю…";
+  frame = requestAnimationFrame(() => {
+    if (!last || last.key !== key) last = calculate(key, false);
+    display(last);
+    task = setTimeout(() => { last = calculate(key, true); display(last); }, 140);
+  });
+}
+function calculate(key, fine) {
+  const m = GEO.matrix(state.x, state.y, state.z, state.scale / 100);
+  const pose = GEO.place(mesh, m, state.pad, box.D);
+  return { key, fine, pose, m, raw: GEO.project(mesh, pose, state.foam, fine) };
+}
+function display({ fine, pose, m, raw }) {
+  const paths = GEO.toolpath(raw, state.inset);
+  const gap = pose.clearance, issues = [];
+  if (gap < 0) issues.push(`Фигурка упирается в крышку: ${num(-gap)} мм`);
+  if (pose.w > box.W - 2 * box.t || pose.h > box.H) issues.push("Фигурка задевает стенки или вкладки");
+  if (!GEO.inside(paths, box.blank)) issues.push("Вырез выходит за край заготовки");
+  if (!paths.length) issues.push("Выреза нет — уменьшите смещение или подложку");
+  invalid = issues.length > 0;
+  // A hole of the footprint (a foam island, e.g. inside a handle) may join the outside once
+  // the path moves inward; only a lost outer part means the inset ate a piece of the figure.
+  const outers = (p) => p.filter((r) => GEO.area(r) > 0).length;
+  if (!invalid && outers(paths) < outers(raw)) issues.push("Смещение съело часть следа — проверьте план реза");
+  if (!invalid && paths.length > 1) issues.push(`${paths.length} замкнутых контура — проверьте план реза`);
+  if (!invalid && pose.height <= state.foam) issues.push("Фигурка целиком утоплена в поролон");
+  el("warning").textContent = issues.join(" · "); el("warning").hidden = !issues.length;
+  el("gap").textContent = num(gap); el("gap").style.color = gap < 0 ? "var(--bad)" : "";
+  el("above").textContent = num(Math.max(0, pose.height - state.foam));
+  const size = paths.length ? GEO.bounds(paths).map((n) => num(n)).join(" × ") : "–";
+  el("cutsize").textContent = size;
+  const d = GEO.pathData(paths, box.blank);
+  el("path").setAttribute("d", d); el("thumb").setAttribute("d", d);
+  el("projection").setAttribute("d", GEO.pathData(raw, box.blank));
+  el("pathSize").textContent = `Вырез: ${size} мм`;
+  if (scene) scene.update(m, pose, GEO.loops(paths), state.pad);
+  if (fine) {
+    el("busy").textContent = invalid ? "Проверьте посадку" : "";
+    el("save").disabled = invalid;
+    const len = round(maxSide(mesh.size) * state.scale / 100, 1);
+    const source = mesh.own ? mesh.own.name : figure.id + " (встроенная)";
+    result = GEO.svg(paths, box.blank, {
+      title: `${figure.name} — ложемент ${num(state.foam)} мм, коробка ${box.label}`,
+      desc: `STL ${source}; масштаб ${round(state.scale, 4)}% (длинная сторона ${len} мм); углы X ${state.x}°, Y ${state.y}°, Z ${state.z}°; подложка ${state.pad} мм; смещение внутрь ${state.inset} мм.`,
+    });
+    el("fileName").textContent = fileName();
+  }
+}
+function fileName() {
+  const len = round(maxSide(mesh.size) * state.scale / 100, 1);
+  return `lodgement-${figure.id}-${len}mm-X${state.x}-Y${state.y}-Z${state.z}-pad${state.pad}-in${state.inset}.svg`;
+}
+el("save").onclick = () => {
+  if (invalid || !result) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([result], { type: "image/svg+xml" }));
+  a.download = fileName();
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// ------------------------------------------------------------------ figure loading
+async function gunzip(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+async function loadMesh(fig) {
+  const upload = own.has(fig.id) ? await store.get(fig.id) : null;
+  if (upload) {
+    const m = GEO.parseSTL(upload.buffer);
+    m.own = { name: upload.name, triangles: m.indices.length / 3 };
+    return m;
+  }
+  const { meta, data } = await FIG.load(fig.id);
+  const m = GEO.decodeMesh(await gunzip(data), meta.size);
+  m.size = meta.size; m.own = null; m.meta = meta;
+  return m;
+}
+function describeSource() {
+  const s = mesh.size.map((v) => num(v, 1)).join(" × ");
+  el("src").innerHTML = mesh.own
+    ? `Своя STL: <b>${mesh.own.name.replace(/</g, "&lt;")}</b>, ${mesh.own.triangles.toLocaleString("ru")} треуг., ${s} мм`
+    : `Встроенная: <b>${mesh.meta.source}</b>, ${mesh.meta.triangles.toLocaleString("ru")} треуг. (из ${mesh.meta.sourceTriangles.toLocaleString("ru")}), ${s} мм`;
+  el("builtin").hidden = !mesh.own;
+}
+async function selectFigure(id) {
+  const fig = FIG.get(id) || FIG.get("nessie");
+  const my = ++token;
+  figure = fig; settings.figure = fig.id; persist();
+  renderFigures();
+  el("title").textContent = fig.name + (fig.note ? ` (${fig.note})` : "");
+  el("busy").textContent = "Загружаю модель…";
+  el("save").disabled = true;
+  let m;
+  try { m = await loadMesh(fig); }
+  catch (e) { console.error(e); if (my === token) el("busy").textContent = "Не удалось загрузить модель: " + e.message; return; }
+  if (my !== token) return;
+  mesh = m; last = null;
+  if (!settings.figures[fig.id]) settings.figures[fig.id] = defaultsFor(fig, mesh.size);
+  state = Object.assign(defaultsFor(fig, mesh.size), settings.figures[fig.id]);
+  settings.figures[fig.id] = state;
+  if (!SZ.get(state.box)) state.box = defaultsFor(fig, mesh.size).box;
+  describeSource();
+  renderBoxes();
+  if (scene) scene.setFigure(mesh);
+  boxChanged();
+}
+function boxChanged() {
+  if (state.foam > currentBoxD()) state.foam = Math.min(GEO.DEFAULTS.foam, currentBoxD());
+  box = currentBox();
+  el("boxLabel").textContent = `коробка ${box.label} · заготовка ${num(box.blank[0])} × ${num(box.blank[1])} мм`;
+  drawPlanFrame();
+  if (scene) scene.setBox(box);
+  last = null;
+  persist();
+  refresh();
+}
+
+el("zero").onclick = () => { state.x = state.y = state.z = 0; changed(); };
+el("stlsize").onclick = () => { state.scale = 100; changed(); };
+el("defsize").onclick = () => { state.scale = defaultsFor(figure, mesh.size).scale; changed(); };
+el("reset").onclick = () => {
+  Object.assign(state, defaultsFor(figure, mesh.size));
+  renderBoxes(); boxChanged();
+};
+el("upload").onclick = () => el("file").click();
+el("file").onchange = async () => {
+  const f = el("file").files[0];
+  el("file").value = "";
+  if (!f) return;
+  el("busy").textContent = "Читаю STL…";
+  try {
+    const buffer = await f.arrayBuffer();
+    const m = GEO.parseSTL(buffer);
+    // Keep the printed length: the new STL may be drawn at another scale.
+    const length = maxSide(mesh.size) * state.scale / 100;
+    await store.put(figure.id, { name: f.name, buffer });
+    own.add(figure.id);
+    state.scale = round(100 * length / maxSide(m.size), 4);
+    persist();
+    selectFigure(figure.id);
+  } catch (e) { console.error(e); el("busy").textContent = "Не удалось прочитать STL: " + e.message; }
+};
+el("builtin").onclick = async () => {
+  const length = maxSide(mesh.size) * state.scale / 100;
+  await store.del(figure.id);
+  own.delete(figure.id);
+  const { meta } = await FIG.load(figure.id);
+  state.scale = round(100 * length / maxSide(meta.size), 4);
+  persist();
+  selectFigure(figure.id);
+};
+
+// ------------------------------------------------------------------ start
+try {
+  scene = LodgementScene.create(el("viewport"), el("gyro"), el("measure"));
+} catch (e) {
+  console.warn(e);
+  for (const b of modeButtons.slice(0, 3)) b.disabled = true;
+  el("busy").textContent = "3D недоступно (нужен WebGL)";
+}
+setView(scene ? "assembly" : "plan");
+store.keys().then((keys) => { own = new Set(keys); selectFigure(settings.figure); });
+</script>
+</body>
+</html>
