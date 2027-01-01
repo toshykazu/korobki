@@ -58,6 +58,9 @@ surface, and what lies below is rasterised onto the bottom plane: 12 px/mm while
 moves, 50 px/mm for the export. The outline is traced, simplified and moved inward by the
 inset with Clipper (`vendor/clipper.min.js`). Rasterising the clipped surface rather than one
 section keeps overhangs: the plug must come out through the widest part below the surface.
+The seat is only ever the outer outline: holes in the footprint (the gap between a handle and
+a bottle, a trigger guard) are filled before tracing, because an island of foam inside the cut
+could not stay in place (owner's decision, 2027-01).
 
 Warnings: the figure touches the lid or the walls, the cut crosses the blank edge, or there is
 no cut at all. These block the export. Also reported, without blocking: the inset removed an

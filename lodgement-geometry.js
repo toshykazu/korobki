@@ -166,7 +166,25 @@
       if (z <= 0) triangle(v[a], v[a + 1], x, y, X, Y);
       else { triangle(v[b], v[b + 1], v[c], v[c + 1], X, Y); triangle(v[b], v[b + 1], x, y, X, Y); }
     }
+    fillHoles(mask, w, h);
     return trace(mask, w, h, res);
+  }
+
+  // The seat is only ever the outer outline: foam enclosed by the figure (the gap between a
+  // handle and a bottle) can never stay in place, so every background pixel the border cannot
+  // reach becomes solid. The mask has an empty margin, so pixel 0 is outside.
+  function fillHoles(mask, w, h) {
+    const stack = new Int32Array(w * h);
+    let top = 0;
+    mask[0] = 2; stack[top++] = 0;
+    while (top) {
+      const p = stack[--top], x = p % w;
+      if (x > 0 && !mask[p - 1]) { mask[p - 1] = 2; stack[top++] = p - 1; }
+      if (x < w - 1 && !mask[p + 1]) { mask[p + 1] = 2; stack[top++] = p + 1; }
+      if (p >= w && !mask[p - w]) { mask[p - w] = 2; stack[top++] = p - w; }
+      if (p < w * (h - 1) && !mask[p + w]) { mask[p + w] = 2; stack[top++] = p + w; }
+    }
+    for (let i = 0; i < mask.length; i++) mask[i] = mask[i] === 2 ? 0 : 1;
   }
 
   // Walks every pixel boundary keeping solid on the right. At diagonal contacts it takes the

@@ -77,6 +77,15 @@ const footprint = (mesh, foam, pad, inset, fine = true) => {
   near(GEO.bounds(c.cut)[0], GEO.bounds(f.cut)[0], 0.2, "preview within 0.2 mm of the export");
 }
 
+{
+  // A frame (a handle lying flat): the foam inside it could never stay, so the seat is one
+  // outline with no island, at the raw footprint and after the inset.
+  const m = boxMesh([[-20, -20, 0, 20, -15, 10], [-20, 15, 0, 20, 20, 10], [-20, -15, 0, -15, 15, 10], [15, -15, 0, 20, 15, 10]]);
+  const f = footprint(m, 30, 0, 0.75);
+  ok(f.raw.length === 1 && f.cut.length === 1, "a frame gives one contour, no inner island");
+  near(GEO.area(f.raw[0]) * Math.sign(GEO.area(f.raw[0])), 1600, 20, "the hole is filled");
+}
+
 // ---- STL parsing: binary and ASCII give the same welded, centred mesh
 {
   const m = boxMesh([[0, 0, 0, 10, 20, 30]]);
@@ -141,6 +150,8 @@ for (const fig of FIG.LIST) {
   const raw = GEO.project(mesh, pose, Math.min(GEO.DEFAULTS.foam, box.D), true);
   const cut = GEO.toolpath(raw, GEO.DEFAULTS.inset);
   ok(cut.length >= 1, `${fig.id}: has a cut`);
+  const sign = Math.sign(GEO.area(raw[0]));
+  ok(raw.concat(cut).every((p) => Math.sign(GEO.area(p)) === sign), `${fig.id}: outer outlines only, no islands`);
   ok(GEO.inside(cut, GEO.blankFor(box)), `${fig.id}: cut inside the blank`);
   const [w, h] = GEO.bounds(raw);
   ok(w <= pose.w + 0.05 && h <= pose.h + 0.05, `${fig.id}: footprint within the figure's plan size`);
