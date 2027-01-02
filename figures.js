@@ -7,9 +7,10 @@
 //
 // Defaults per figure:
 //   angles — the pose at "reset": its thinnest side down, its length along the box (Y);
-//            Nessie (65, 3, 34) and Melee Cache (zero angles) have poses the owner chose
-//            (2027-01).
+//            Nessie (65, 3, 34), Melee Cache (zero angles) and Stingray (91, 0, 134.5: diagonal,
+//            as cut in LOJEMENT_21.cdr) have poses the owner chose (2027-01).
 //   foam   — foam thickness, mm, when not the usual 30: Nessie sits in 22 mm foam (owner).
+//   pad    — pad under the figure, mm, when not the usual 2: Stingray 21.3 (owner).
 //   length — the printed size of the longest side of the STL, mm. Prints are scaled before
 //            printing, so the STL size is not the real one. Known measurements: Nessie 91,
 //            Cesium-137 101.25, Stingray 87 (owner). Horse head, moonshine bottle, knife,
@@ -22,7 +23,7 @@
   "use strict";
 
   const LIST = [
-    { id: "stingray", name: "Stingray Plushie", angles: [90, 0, 134.5], length: 87 },
+    { id: "stingray", name: "Stingray Plushie", angles: [91, 0, 134.5], length: 87, pad: 21.3 },
     { id: "horse-head", name: "Horse Head", angles: [0, 90, 90], length: 66.9 },
     // The id (and file name) is not "xxx": ad blockers refuse to load figures/xxx.js.
     { id: "moonshine", name: "XXX", note: "Bottle of Moonshine", angles: [0, 90, 0], length: 61.1 },

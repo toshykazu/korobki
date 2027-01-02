@@ -136,17 +136,18 @@ for (const fig of FIG.LIST) {
   const scale = fig.length ? fig.length / Math.max(...got.meta.size) : 1;
   const m = GEO.matrix(...fig.angles, scale);
   const e = GEO.meshExtent(mesh, m);
-  // Nessie (65, 3, 34), Melee Cache (zero angles) and Stingray (diagonal, 90, 0, 134.5, as cut
+  // Nessie (65, 3, 34), Melee Cache (zero angles) and Stingray (diagonal, 91, 0, 134.5, as cut
   // in LOJEMENT_21.cdr) keep poses the owner chose (2027-01).
   if (!["nessie", "melee-cache", "stingray"].includes(fig.id)) {
     ok(e[1] >= e[0] - 0.05, `${fig.id}: default pose lays the length along the box (${e[0].toFixed(1)} × ${e[1].toFixed(1)})`);
     ok(e[2] <= Math.min(e[0], e[1]) + 0.05, `${fig.id}: default pose puts the thinnest side down`);
   }
-  const size = SZ.list().find((b) => GEO.fits(e, GEO.DEFAULTS.pad, Object.assign({ t }, b)));
+  const pad = fig.pad != null ? fig.pad : GEO.DEFAULTS.pad;
+  const size = SZ.list().find((b) => GEO.fits(e, pad, Object.assign({ t }, b)));
   ok(!!size, `${fig.id}: fits one of the built-in boxes (${e.map((v) => v.toFixed(1)).join(" × ")})`);
   if (!size) continue;
   const box = { W: size.W, H: size.H, D: size.D, t };
-  const pose = GEO.place(mesh, m, GEO.DEFAULTS.pad, box.D);
+  const pose = GEO.place(mesh, m, pad, box.D);
   ok(pose.clearance >= 0, `${fig.id}: under the lid`);
   const raw = GEO.project(mesh, pose, Math.min(fig.foam || GEO.DEFAULTS.foam, box.D), true);
   const cut = GEO.toolpath(raw, GEO.DEFAULTS.inset);

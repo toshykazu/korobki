@@ -48,9 +48,9 @@ All are remembered per figure (`korobki-lodgement-v3` in localStorage).
 - **Blank**: width between the inserts less 0.46 mm × inside length plus 0.4 mm. That is the
   92.6 × 99.8 mm blank of the deep box in `LOJEMENT_21.cdr`.
 - The default pose puts the thinnest side down and the length along the box. Nessie starts at
-  X 65°, Y 3°, Z 34°, Melee Cache at zero angles, and Stingray at X 90°, Y 0°, Z 134.5°:
+  X 65°, Y 3°, Z 34°, Melee Cache at zero angles, and Stingray at X 91°, Y 0°, Z 134.5° on a 21.3 mm pad:
   diagonal in the blank, tail towards the front left corner, as it was cut in `LOJEMENT_21.cdr`
-  (owner, 2027-01). Saved poses still at the old Stingray default 90 / 0 / 0 move to it.
+  (owner, 2027-01). Saved Stingray values still at an old default (pose 90 / 0 / 0 or 90 / 0 / 134.5, pad 2) move to it.
 
 ## The seat
 

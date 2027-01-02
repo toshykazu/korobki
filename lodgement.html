@@ -238,7 +238,7 @@ const store = (() => {
 // ------------------------------------------------------------------ settings
 // Per figure: pose, scale (% of the STL), pad, inset, foam thickness, box. Remembered.
 const saved = SZ.loadSettings("lodgement") || {};
-const settings = { v: 4, figure: saved.figure || "nessie", figures: saved.figures || {} };
+const settings = { v: 5, figure: saved.figure || "nessie", figures: saved.figures || {} };
 // v3 (2027-01): Nessie's foam default is 22 mm, the rest stay at 30. Every figure saves its
 // defaults when first shown, so a remembered 30 on Nessie is the old default, not a choice; v2
 // briefly made 22 the default of every figure, so a 22 saved under v2 elsewhere goes back to 30.
@@ -250,6 +250,11 @@ if (!(saved.v >= 3)) for (const [id, f] of Object.entries(settings.figures)) {
 // is saved when first shown, so a remembered 90 / 0 / 0 is the old default, not a choice.
 const ray = settings.figures.stingray;
 if (!(saved.v >= 4) && ray && ray.x === 90 && ray.y === 0 && ray.z === 0) ray.z = 134.5;
+// v5 (2027-01): the owner's Stingray defaults are X 91 and a 21.3 mm pad (was 90 and 2).
+if (!(saved.v >= 5) && ray) {
+  if (ray.x === 90 && ray.y === 0 && ray.z === 134.5) ray.x = 91;
+  if (ray.pad === GEO.DEFAULTS.pad) ray.pad = 21.3;
+}
 // XXX was "xxx" until ad blockers turned out to refuse figures/xxx.js (2027-01).
 if (settings.figure === "xxx") settings.figure = "moonshine";
 if (settings.figures.xxx) { settings.figures.moonshine = settings.figures.moonshine || settings.figures.xxx; delete settings.figures.xxx; }
@@ -265,7 +270,7 @@ const maxSide = (size) => Math.max(...size);
 function defaultsFor(fig, mesh) {
   const [x, y, z] = fig.angles;
   const scale = fig.length ? 100 * fig.length / maxSide(mesh.size) : 100;
-  const d = Object.assign({ x, y, z, scale: round(scale, 4) }, GEO.DEFAULTS, fig.foam ? { foam: fig.foam } : {});
+  const d = Object.assign({ x, y, z, scale: round(scale, 4) }, GEO.DEFAULTS, fig.foam ? { foam: fig.foam } : {}, fig.pad != null ? { pad: fig.pad } : {});
   // The smallest built-in box the figure fits in at these angles (measured on the mesh: the
   // turned bounding box would reject Nessie's pose).
   const e = GEO.meshExtent(mesh, GEO.matrix(x, y, z, scale / 100));
